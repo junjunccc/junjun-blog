@@ -6,6 +6,14 @@ import { localCmsPlugin } from "./vite-plugin-local-cms";
 export default defineConfig({
   base: "./",
   plugins: [react(), tailwindcss(), localCmsPlugin()],
+  server: {
+    watch: {
+      ignored: [
+        "**/ZATO_PV.webm",
+        "**/Z.A.T.O.  I Love the World and Everything In It/**",
+      ],
+    },
+  },
   build: {
     outDir: "dist",
     sourcemap: false,

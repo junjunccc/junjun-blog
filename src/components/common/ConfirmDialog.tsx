@@ -47,7 +47,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="zato-confirm-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="zato-backdrop-fade fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ backgroundColor: "var(--z-scrim)" }}
     >
       <div className="zato-frame zato-modal-snap w-full max-w-lg bg-[var(--z-bg)]">

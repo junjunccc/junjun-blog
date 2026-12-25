@@ -103,8 +103,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
           <Link
             to="/"
             onClick={onNavigate}
-            data-ghost="00 // INDEX"
-            className={`zato-menu-ghost font-zato-mono flex items-center justify-between border-l-2 py-1.5 pl-3 text-xs tracking-[0.14em] no-underline ${
+            className={`zato-menu-item font-zato-mono flex items-center justify-between border-l-2 py-1.5 pl-3 text-xs tracking-[0.14em] no-underline ${
               isHome
                 ? "border-[var(--z-gold)] font-bold text-[var(--z-gold)]"
                 : "border-transparent text-[var(--z-ink)] hover:border-[var(--z-border)] hover:text-[var(--z-ink-strong)]"
@@ -120,8 +119,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
           <Link
             to="/works"
             onClick={onNavigate}
-            data-ghost="WORKS // 作品集"
-            className={`zato-menu-ghost font-zato-mono flex items-center justify-between border-l-2 py-1.5 pl-3 text-xs tracking-[0.14em] no-underline ${
+            className={`zato-menu-item font-zato-mono flex items-center justify-between border-l-2 py-1.5 pl-3 text-xs tracking-[0.14em] no-underline ${
               isWorks
                 ? "border-[var(--z-gold)] font-bold text-[var(--z-gold)]"
                 : "border-transparent text-[var(--z-ink)] hover:border-[var(--z-border)] hover:text-[var(--z-ink-strong)]"
@@ -143,8 +141,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
               onNavigate?.();
               setSearchOpen(true);
             }}
-            data-ghost="SEARCH // 检索"
-            className="zato-menu-ghost font-zato-mono flex w-full cursor-pointer items-center justify-between border-0 border-l-2 border-transparent bg-transparent py-1.5 pl-3 text-left text-xs tracking-[0.14em] text-[var(--z-ink-dim)] hover:border-[var(--z-ice)] hover:text-[var(--z-ink-strong)]"
+            className="zato-menu-item font-zato-mono flex w-full cursor-pointer items-center justify-between border-0 border-l-2 border-transparent bg-transparent py-1.5 pl-3 text-left text-xs tracking-[0.14em] text-[var(--z-ink-dim)] hover:border-[var(--z-ice)] hover:text-[var(--z-ink-strong)]"
           >
             <span>SEARCH // 检索</span>
             <span className="text-[10px] text-[var(--z-ink-muted)]">Ctrl+K</span>
@@ -167,15 +164,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
             const active = location.pathname === targetPath;
             const pubCount = publishedCountBySection(sec.id);
             const draftCount = draftCountBySection(sec.id);
-            const ghostLabel = `${sec.code}  ${sec.name}`;
 
             return (
               <li key={sec.id}>
                 <Link
                   to={targetPath}
                   onClick={onNavigate}
-                  data-ghost={ghostLabel}
-                  className={`zato-menu-ghost group flex items-center justify-between border-l-2 py-2 pl-3 pr-1 no-underline ${
+                  className={`zato-menu-item group flex items-center justify-between border-l-2 py-2 pl-3 pr-1 no-underline ${
                     active
                       ? "border-[var(--z-gold)] text-[var(--z-gold)]"
                       : "border-transparent text-[var(--z-ink)] hover:border-[var(--z-ice-bright)] hover:text-[var(--z-ink-strong)]"

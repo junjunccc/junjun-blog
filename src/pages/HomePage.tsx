@@ -1,10 +1,16 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useBlog } from "../context/BlogContext";
-import type { Post } from "../types/blog";
+import type { Post, WorkStatus } from "../types/blog";
 import { ConfirmDialog } from "../components/common/ConfirmDialog";
 import { PostListRow } from "../components/common/PostListRow";
 import { PvHeroStage } from "../components/pv/PvHeroStage";
+
+const WORK_STATUS_TEXT: Record<WorkStatus, string> = {
+  active: "ACTIVE",
+  shipped: "SHIPPED",
+  archived: "ARCHIVED",
+};
 
 export const HomePage: React.FC = () => {
   const {
@@ -15,6 +21,7 @@ export const HomePage: React.FC = () => {
     error,
     canWrite,
     deletePost,
+    resolveAssetUrl,
     refresh,
   } = useBlog();
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
@@ -86,6 +93,7 @@ export const HomePage: React.FC = () => {
 
   const publishedCount = visiblePosts.filter((p) => !p.draft).length;
   const draftCount = visiblePosts.filter((p) => p.draft).length;
+  const homeWorks = visibleWorks.slice(0, 4);
 
   return (
     <div className="space-y-10">
@@ -97,7 +105,7 @@ export const HomePage: React.FC = () => {
         workCount={visibleWorks.filter((w) => !w.draft).length}
       />
 
-      {/* Sector Matrix */}
+      {/* 01 // Sector Matrix */}
       <section>
         <div className="font-zato-mono mb-3 flex items-center justify-between border-b border-[var(--z-border-dim)] pb-2 text-xs tracking-[0.14em] text-[var(--z-ink-dim)]">
           <span>01 // SECTORS INDEX · 栏目索引</span>
@@ -116,7 +124,7 @@ export const HomePage: React.FC = () => {
               <Link
                 key={sec.id}
                 to={`/s/${encodeURIComponent(sec.slug)}`}
-                className="zato-card-snap group block border border-[var(--z-border-dim)] bg-[var(--z-bg)] p-4 no-underline transition-colors duration-75 hover:border-[var(--z-gold)] hover:bg-[var(--z-surface-hover)]"
+                className="zato-card-snap group block border border-[var(--z-border-dim)] bg-[var(--z-bg)] p-4 no-underline hover:border-[var(--z-gold)] hover:bg-[var(--z-surface-hover)]"
               >
                 <div className="font-zato-mono flex items-center justify-between text-[11px] text-[var(--z-ink-muted)]">
                   <span className="text-[var(--z-gold)]">SECTOR {sec.code}</span>
@@ -137,11 +145,135 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Entries Feed */}
+      {/* 02 // Portfolio Works Showcase */}
+      <section>
+        <div className="font-zato-mono mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--z-border-dim)] pb-2 text-xs tracking-[0.14em] text-[var(--z-ink-dim)]">
+          <span>02 // PORTFOLIO · 作品集</span>
+          <div className="flex items-center gap-3">
+            {canWrite && (
+              <Link
+                to="/admin/works/editor"
+                className="text-[var(--z-gold)] no-underline hover:underline"
+              >
+                + 新建作品
+              </Link>
+            )}
+            <Link
+              to="/works"
+              className="text-[var(--z-ink)] no-underline hover:text-[var(--z-gold)]"
+            >
+              全部作品 ({visibleWorks.length}) →
+            </Link>
+          </div>
+        </div>
+
+        {homeWorks.length === 0 ? (
+          <div className="font-zato-mono border border-[var(--z-border-dim)] bg-[var(--z-surface)] px-6 py-8 text-center text-xs text-[var(--z-ink-muted)]">
+            // NO PORTFOLIO WORKS YET
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {homeWorks.map((work) => (
+              <article
+                key={work.id}
+                className="zato-card-snap group flex flex-col border border-[var(--z-border-dim)] bg-[var(--z-bg)] hover:border-[var(--z-border)]"
+              >
+                {work.coverImage && (
+                  <Link
+                    to={`/works/${encodeURIComponent(work.id)}`}
+                    className="block overflow-hidden border-b border-[var(--z-border-dim)] bg-[var(--z-surface)]"
+                  >
+                    <img
+                      src={resolveAssetUrl(work.coverImage)}
+                      alt={work.title}
+                      className="h-36 w-full object-cover"
+                      loading="lazy"
+                    />
+                  </Link>
+                )}
+
+                <div className="flex flex-1 flex-col p-4">
+                  <div className="font-zato-mono mb-1.5 flex items-center justify-between gap-2 text-[10px]">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`border px-1.5 py-0.5 ${
+                          work.status === "active"
+                            ? "border-[var(--z-gold)] text-[var(--z-gold)]"
+                            : work.status === "shipped"
+                            ? "border-[var(--z-ice)] text-[var(--z-ice-bright)]"
+                            : "border-[var(--z-border-dim)] text-[var(--z-ink-muted)]"
+                        }`}
+                      >
+                        {WORK_STATUS_TEXT[work.status]}
+                      </span>
+                      {work.featured && (
+                        <span className="border border-[var(--z-gold)] bg-[var(--z-gold)] px-1.5 py-0.5 font-bold text-[var(--z-gold-ink)]">
+                          PINNED
+                        </span>
+                      )}
+                      {work.draft && (
+                        <span className="border border-[var(--z-red)] bg-[var(--z-red-dark)] px-1.5 py-0.5 font-bold text-[var(--z-red-text)]">
+                          DRAFT
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <Link
+                    to={`/works/${encodeURIComponent(work.id)}`}
+                    className="block flex-1 no-underline"
+                  >
+                    <h3 className="font-zato-body m-0 text-lg font-bold text-[var(--z-ink-strong)] group-hover:text-[var(--z-gold)]">
+                      {work.title}
+                    </h3>
+                    <p className="font-zato-body mt-1.5 mb-0 line-clamp-2 text-xs leading-relaxed text-[var(--z-ink-dim)]">
+                      {work.summary}
+                    </p>
+                  </Link>
+
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--z-border-dim)] pt-3">
+                    <div className="font-zato-mono flex flex-wrap gap-1">
+                      {work.techStack.slice(0, 4).map((tech) => (
+                        <span
+                          key={tech}
+                          className="border border-[var(--z-border-dim)] bg-[var(--z-surface)] px-1.5 py-0.5 text-[10px] text-[var(--z-ink-dim)]"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <Link
+                        to={`/works/${encodeURIComponent(work.id)}`}
+                        className="zato-btn py-0.5 text-[11px]"
+                      >
+                        详情 →
+                      </Link>
+                      {work.githubUrl && (
+                        <a
+                          href={work.githubUrl}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className="zato-btn zato-btn-gold py-0.5 text-[11px]"
+                        >
+                          GITHUB ↗
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* 03 // Entries Feed */}
       <section>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--z-border-dim)] pb-2">
           <span className="font-zato-mono text-xs tracking-[0.14em] text-[var(--z-ink-dim)]">
-            02 // TRANSMISSION LOG · 全部文章
+            03 // TRANSMISSION LOG · 全部文章
           </span>
 
           {canWrite && (

@@ -64,7 +64,7 @@ export const GitPublishModal: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-label="GitHub 双向同步"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="zato-backdrop-fade fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ backgroundColor: "var(--z-scrim)" }}
       onClick={(e) => {
         if (e.target === e.currentTarget && !busyAction) {

@@ -67,7 +67,7 @@ export const SearchModal: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-label="站内搜索"
-      className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-16 sm:pt-24"
+      className="zato-backdrop-fade fixed inset-0 z-50 flex items-start justify-center px-4 pt-16 sm:pt-24"
       style={{ backgroundColor: "var(--z-scrim)" }}
       onClick={(e) => {
         if (e.target === e.currentTarget) setSearchOpen(false);

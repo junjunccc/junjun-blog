@@ -91,8 +91,12 @@ export async function verifyGitHubSession(
   const repoData = (await repoRes.json()) as {
     permissions?: { push?: boolean; admin?: boolean };
   };
-  if (!repoData.permissions?.push && !repoData.permissions?.admin) {
-    throw new Error("凭证缺少 Contents Write 写入权限。");
+  if (
+    repoData.permissions &&
+    repoData.permissions.push === false &&
+    repoData.permissions.admin === false
+  ) {
+    throw new Error("凭证缺少 Contents Write 写入权限，请检查 Fine-grained PAT 权限。");
   }
 
   let username = owner;

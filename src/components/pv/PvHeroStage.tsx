@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import { SITE_CONFIG } from "../../config/site.config";
 import { useBlog } from "../../context/BlogContext";
@@ -13,7 +13,7 @@ interface PvHeroStageProps {
 
 /**
  * Z.A.T.O. PV final-frame inspired cinema masthead:
- * Snowfall dust + chromatic RGB-split title + 3-panel PV stippled triptych.
+ * Gentle snowfall dust + crisp RGB-split title + 3-panel PV stippled triptych.
  */
 export const PvHeroStage: React.FC<PvHeroStageProps> = ({
   sectionCount,
@@ -22,17 +22,10 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
   workCount,
 }) => {
   const { themeMode, fxEnabled, canWrite } = useBlog();
-  const [pulseSlip, setPulseSlip] = useState(false);
-
-  const triggerMicroSlip = () => {
-    if (!fxEnabled) return;
-    setPulseSlip(true);
-    window.setTimeout(() => setPulseSlip(false), 200);
-  };
 
   return (
     <section className="relative overflow-hidden border border-[var(--z-border)] bg-[var(--z-bg)]">
-      {/* Top film-frame telemetry bar */}
+      {/* Top telemetry bar */}
       <div className="font-zato-mono flex flex-wrap items-center justify-between gap-2 border-b border-[var(--z-border-dim)] bg-[var(--z-surface)] px-4 py-2 text-[10px] tracking-[0.16em] text-[var(--z-ink-dim)]">
         <span>{SITE_CONFIG.tagline}</span>
         <span className="text-[var(--z-red)]">
@@ -45,27 +38,20 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
 
       {/* Main Split Cinema Frame */}
       <div className="grid grid-cols-1 md:grid-cols-12">
-        {/* Left/Center Snowfall + Wordmark Stage (PV 00:56 inspired) */}
+        {/* Left/Center Snowfall + Wordmark Stage */}
         <div className="relative overflow-hidden px-6 py-9 sm:px-8 sm:py-11 md:col-span-8">
           <SnowDustCanvas
             themeMode={themeMode}
             enabled={fxEnabled}
-            density={34}
+            density={32}
           />
-
-          {pulseSlip && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-1/2 z-20 h-6 -translate-y-1/2 border-y border-[var(--z-border)] bg-black"
-            />
-          )}
 
           <div className="relative z-10">
             <div className="font-zato-mono mb-3 text-[11px] tracking-[0.2em] text-[var(--z-gold)]">
               // REEL 01 · {SITE_CONFIG.author}
             </div>
 
-            <h1 className="zato-wordmark zato-chroma zato-chroma-jitter m-0 text-3xl text-[var(--z-ink-strong)] sm:text-4xl lg:text-[2.6rem]">
+            <h1 className="zato-wordmark zato-chroma m-0 text-3xl text-[var(--z-ink-strong)] sm:text-4xl lg:text-[2.6rem]">
               {SITE_CONFIG.homeTitle}
             </h1>
 
@@ -92,19 +78,15 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
         </div>
 
         {/* Right: PV 00:43 / 00:49 Iconic 3-Panel Stippled Triptych */}
-        <div
-          onClick={triggerMicroSlip}
-          title="点击触发胶片跳帧效果"
-          className="grid min-h-[132px] cursor-pointer grid-cols-3 gap-2 border-t border-[var(--z-border)] bg-black p-2.5 md:col-span-4 md:border-t-0 md:border-l"
-        >
-          <div className="zato-triptych-amber group relative flex flex-col items-center justify-between overflow-hidden p-2">
-            <div className="zato-grain-mask zato-grain-live pointer-events-none absolute inset-0 opacity-80" />
+        <div className="grid min-h-[132px] grid-cols-3 gap-2 border-t border-[var(--z-border)] bg-black p-2.5 md:col-span-4 md:border-t-0 md:border-l">
+          <div className="zato-triptych-amber zato-triptych-strip group relative flex flex-col items-center justify-between overflow-hidden p-2">
+            <div className="zato-grain-mask pointer-events-none absolute inset-0 opacity-80" />
             <span className="font-zato-mono relative z-10 self-start text-[9px] font-bold tracking-widest opacity-80">
               01
             </span>
             <svg
               viewBox="0 0 40 40"
-              className="relative z-10 h-9 w-9 transition-transform duration-75 group-hover:-translate-y-1"
+              className="relative z-10 h-9 w-9 transition-transform duration-200 ease-out group-hover:-translate-y-1"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.5"
@@ -118,14 +100,14 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
             </span>
           </div>
 
-          <div className="zato-triptych-sage group relative flex flex-col items-center justify-between overflow-hidden p-2">
-            <div className="zato-grain-mask zato-grain-live pointer-events-none absolute inset-0 opacity-80" />
+          <div className="zato-triptych-sage zato-triptych-strip group relative flex flex-col items-center justify-between overflow-hidden p-2">
+            <div className="zato-grain-mask pointer-events-none absolute inset-0 opacity-80" />
             <span className="font-zato-mono relative z-10 self-start text-[9px] font-bold tracking-widest opacity-80">
               02
             </span>
             <svg
               viewBox="0 0 40 40"
-              className="relative z-10 h-9 w-9 transition-transform duration-75 group-hover:translate-y-1"
+              className="relative z-10 h-9 w-9 transition-transform duration-200 ease-out group-hover:scale-105"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.5"
@@ -139,14 +121,14 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
             </span>
           </div>
 
-          <div className="zato-triptych-violet group relative flex flex-col items-center justify-between overflow-hidden p-2">
-            <div className="zato-grain-mask zato-grain-live pointer-events-none absolute inset-0 opacity-80" />
+          <div className="zato-triptych-violet zato-triptych-strip group relative flex flex-col items-center justify-between overflow-hidden p-2">
+            <div className="zato-grain-mask pointer-events-none absolute inset-0 opacity-80" />
             <span className="font-zato-mono relative z-10 self-start text-[9px] font-bold tracking-widest opacity-80">
               03
             </span>
             <svg
               viewBox="0 0 40 40"
-              className="relative z-10 h-9 w-9 transition-transform duration-75 group-hover:-translate-y-1"
+              className="relative z-10 h-9 w-9 transition-transform duration-200 ease-out group-hover:-translate-y-1"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.5"

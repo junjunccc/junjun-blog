@@ -1,129 +1,69 @@
 /* ==========================================================================
-   Z.A.T.O. // PV & GAME UI INTERACTION MOTION SYSTEM
-   Strictly discrete analog film cuts (steps), window gate snaps, chromatic
-   RGB misregistration, and double-exposure ghosting (mm_extra1/2).
-   Zero rounded corners, zero glassmorphism, zero bouncy easing.
+   Z.A.T.O. // REFINED INTERACTION MOTION SYSTEM
+   Crisp exponential ease-out choreography: zero rounded corners, zero blur,
+   smooth tactile micro-interactions without jarring flashes or black bars.
    ========================================================================== */
 
-/* Chromatic aberration text split (PV 00:56 final title & mm_extra2) */
+:root {
+  --z-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Smooth theme surface transition */
+body,
+aside,
+main,
+header,
+footer {
+  transition: background-color 180ms ease, border-color 180ms ease, color 160ms ease;
+}
+
+/* Subtle static chromatic aberration on primary display title */
 .zato-chroma {
   text-shadow:
-    -1.5px 0 0 rgba(70, 215, 255, 0.65),
-    1.5px 0 0 rgba(235, 65, 85, 0.65);
+    -1.2px 0 0 rgba(70, 215, 255, 0.5),
+    1.2px 0 0 rgba(235, 65, 85, 0.5);
 }
 
 html[data-theme="light"] .zato-chroma {
   text-shadow:
-    -1.2px 0 0 rgba(35, 115, 155, 0.42),
-    1.2px 0 0 rgba(180, 42, 42, 0.42);
+    -1px 0 0 rgba(35, 115, 155, 0.32),
+    1px 0 0 rgba(180, 42, 42, 0.32);
 }
 
-/* Periodic discrete projector gate jitter (calm 96% of time, 140ms snap) */
-@keyframes zato-projector-jitter {
-  0%,
-  95%,
-  100% {
-    transform: translate3d(0, 0, 0);
-    text-shadow:
-      -1px 0 0 rgba(70, 215, 255, 0.45),
-      1px 0 0 rgba(235, 65, 85, 0.45);
-  }
-  96% {
-    transform: translate3d(-1px, 2px, 0);
-    text-shadow:
-      -3px -1px 0 rgba(70, 215, 255, 0.85),
-      3px 1px 0 rgba(235, 65, 85, 0.85);
-  }
-  97.5% {
-    transform: translate3d(1px, -3px, 0);
-    text-shadow:
-      0 6px 0 rgba(255, 255, 255, 0.22),
-      -2px 0 0 rgba(70, 215, 255, 0.75),
-      2px 0 0 rgba(235, 65, 85, 0.75);
-  }
-  99% {
-    transform: translate3d(0, 1px, 0);
-  }
-}
-
-html[data-fx="on"] .zato-chroma-jitter {
-  animation: zato-projector-jitter 7.5s steps(1, end) infinite;
-}
-
-/* mm_extra2.png inspired vertical double-exposure ghosting on menu hover */
-@keyframes zato-double-expose {
+/* 2px top route-change hairline sweep */
+@keyframes zato-route-sweep {
   0% {
-    opacity: 0.75;
-    transform: translate3d(0, 5px, 0);
+    transform: scaleX(0);
+    opacity: 1;
   }
-  50% {
-    opacity: 0.35;
-    transform: translate3d(-2px, -3px, 0);
+  70% {
+    transform: scaleX(1);
+    opacity: 1;
   }
   100% {
+    transform: scaleX(1);
     opacity: 0;
-    transform: translate3d(0, 0, 0);
   }
 }
 
-.zato-menu-ghost {
-  position: relative;
-}
-
-html[data-fx="on"] .zato-menu-ghost:hover::after {
-  content: attr(data-ghost);
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  padding-left: inherit;
-  pointer-events: none;
-  color: var(--z-ice-bright);
-  opacity: 0;
-  animation: zato-double-expose 200ms steps(2, end) forwards;
-}
-
-/* mm_extra1.png inspired horizontal black film-frame divider slip on route change */
-@keyframes zato-film-slip {
-  0% {
-    transform: translateY(-10vh);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(110vh);
-    opacity: 1;
-  }
-}
-
-.zato-splice-bar {
+.zato-route-line {
   position: fixed;
+  top: 0;
   left: 0;
   right: 0;
-  top: 0;
-  height: 44px;
-  background-color: #000000;
-  border-top: 1px solid #ececec;
-  border-bottom: 1px solid #ececec;
-  z-index: 60;
+  height: 2px;
+  background-color: var(--z-gold);
+  transform-origin: left center;
+  z-index: 70;
   pointer-events: none;
-  animation: zato-film-slip 220ms steps(6, end) forwards;
+  animation: zato-route-sweep 320ms var(--z-ease) forwards;
 }
 
-html[data-theme="light"] .zato-splice-bar {
-  background-color: #141414;
-  border-top-color: #f3f1eb;
-  border-bottom-color: #f3f1eb;
-}
-
-/* Hard-cut page reveal on route navigation (2-frame vertical film settle + RGB snap) */
-@keyframes zato-hard-cut-in {
+/* Clean, refined page entrance on route change */
+@keyframes zato-page-enter {
   0% {
-    opacity: 0.35;
-    transform: translateY(6px);
-  }
-  50% {
-    opacity: 0.85;
-    transform: translateY(-2px);
+    opacity: 0;
+    transform: translateY(8px);
   }
   100% {
     opacity: 1;
@@ -132,67 +72,78 @@ html[data-theme="light"] .zato-splice-bar {
 }
 
 html[data-fx="on"] .zato-page-cut {
-  animation: zato-hard-cut-in 170ms steps(3, end);
+  animation: zato-page-enter 220ms var(--z-ease);
 }
 
-/* Window / Modal opening animation: 3-step projector gate snap + double-exposure */
-@keyframes zato-modal-gate-open {
+/* Smooth modal backdrop fade */
+@keyframes zato-backdrop-in {
   0% {
     opacity: 0;
-    transform: scaleY(0.12) translateY(-10px);
-    box-shadow: -4px 0 0 rgba(70, 215, 255, 0.7), 4px 0 0 rgba(235, 65, 85, 0.7);
-  }
-  50% {
-    opacity: 0.9;
-    transform: scaleY(1.03) translateY(2px);
-    box-shadow: 2px 0 0 rgba(70, 215, 255, 0.5), -2px 0 0 rgba(235, 65, 85, 0.5);
   }
   100% {
     opacity: 1;
-    transform: scaleY(1) translateY(0);
-    box-shadow: none;
+  }
+}
+
+html[data-fx="on"] .zato-backdrop-fade {
+  animation: zato-backdrop-in 150ms ease-out;
+}
+
+/* Crisp precision modal open (subtle lift + tiny scale, zero distortion) */
+@keyframes zato-modal-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
 html[data-fx="on"] .zato-modal-snap {
-  transform-origin: center top;
-  animation: zato-modal-gate-open 180ms steps(3, end);
+  animation: zato-modal-in 190ms var(--z-ease);
 }
 
-/* Darkroom shutter blink when toggling Dark / Light theme */
-@keyframes zato-shutter-flash {
+/* Toast notification slide-in */
+@keyframes zato-toast-in {
   0% {
-    opacity: 0.92;
-  }
-  50% {
-    opacity: 0.3;
-  }
-  100% {
     opacity: 0;
-  }
-}
-
-.zato-shutter-blink {
-  position: fixed;
-  inset: 0;
-  background-color: #000000;
-  z-index: 80;
-  pointer-events: none;
-  animation: zato-shutter-flash 150ms steps(2, end) forwards;
-}
-
-/* Crisp hover snap on sector & portfolio cards */
-@keyframes zato-card-kick {
-  0% {
-    transform: translateX(-2px);
+    transform: translateX(14px);
   }
   100% {
+    opacity: 1;
     transform: translateX(0);
   }
 }
 
+html[data-fx="on"] .zato-toast-enter {
+  animation: zato-toast-in 200ms var(--z-ease);
+}
+
+/* Sidebar frameless link smooth micro-glide */
+.zato-menu-item {
+  transition:
+    color 150ms var(--z-ease),
+    border-color 150ms var(--z-ease),
+    transform 160ms var(--z-ease),
+    background-color 150ms ease;
+}
+
+html[data-fx="on"] .zato-menu-item:hover {
+  transform: translateX(3px);
+}
+
+/* Card hover subtle precision lift */
+.zato-card-snap {
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    transform 180ms var(--z-ease);
+}
+
 html[data-fx="on"] .zato-card-snap:hover {
-  animation: zato-card-kick 120ms steps(2, end);
+  transform: translateY(-2px);
 }
 
 /* PV 00:43 / 00:49 iconic 3-panel stippled chromatic wash */
@@ -211,40 +162,29 @@ html[data-fx="on"] .zato-card-snap:hover {
   color: #180c1c;
 }
 
-/* Crisp stipple noise grain texture overlay (no blur) */
-@keyframes zato-grain-step {
-  0% {
-    transform: translate(0, 0);
-  }
-  50% {
-    transform: translate(-1%, 1%);
-  }
-  100% {
-    transform: translate(1%, -1%);
-  }
+.zato-triptych-strip {
+  transition: filter 180ms ease, transform 200ms var(--z-ease);
 }
 
+html[data-fx="on"] .zato-triptych-strip:hover {
+  filter: brightness(1.07);
+}
+
+/* Crisp static stipple film-grain texture (no jitter) */
 .zato-grain-mask {
   background-image:
-    radial-gradient(rgba(0, 0, 0, 0.34) 0.75px, transparent 0.75px),
-    radial-gradient(rgba(255, 255, 255, 0.2) 0.75px, transparent 0.75px);
+    radial-gradient(rgba(0, 0, 0, 0.3) 0.75px, transparent 0.75px),
+    radial-gradient(rgba(255, 255, 255, 0.16) 0.75px, transparent 0.75px);
   background-size: 4px 4px, 6px 6px;
   background-position: 0 0, 2px 2px;
 }
 
-html[data-fx="on"] .zato-grain-live {
-  animation: zato-grain-step 260ms steps(2, end) infinite;
-}
-
 /* Respect OS reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
-  .zato-chroma-jitter,
-  .zato-splice-bar,
-  .zato-page-cut,
-  .zato-modal-snap,
-  .zato-shutter-blink,
-  .zato-card-snap,
-  .zato-grain-live {
-    animation: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

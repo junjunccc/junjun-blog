@@ -73,7 +73,6 @@ interface BlogContextValue {
   setFontMode: (mode: FontMode) => void;
   themeMode: ThemeMode;
   setThemeMode: (mode: ThemeMode) => void;
-  themeBlinkNonce: number;
   fxEnabled: boolean;
   setFxEnabled: (val: boolean) => void;
   localDrafts: LocalDraft[];
@@ -160,7 +159,6 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const [fontMode, setFontModeState] = useState<FontMode>(loadStoredFont);
   const [themeMode, setThemeModeState] = useState<ThemeMode>(loadStoredTheme);
-  const [themeBlinkNonce, setThemeBlinkNonce] = useState(0);
   const [fxEnabled, setFxEnabledState] = useState<boolean>(loadStoredFx);
   const [localDrafts, setLocalDrafts] = useState<LocalDraft[]>(loadLocalDrafts);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -192,21 +190,14 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, []);
 
-  const setThemeMode = useCallback(
-    (mode: ThemeMode) => {
-      if (mode === themeMode) return;
-      setThemeModeState(mode);
-      if (fxEnabled) {
-        setThemeBlinkNonce((n) => n + 1);
-      }
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, mode);
-      } catch {
-        // ignore
-      }
-    },
-    [themeMode, fxEnabled]
-  );
+  const setThemeMode = useCallback((mode: ThemeMode) => {
+    setThemeModeState(mode);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, mode);
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const setFxEnabled = useCallback((val: boolean) => {
     setFxEnabledState(val);
@@ -477,7 +468,6 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
     setFontMode,
     themeMode,
     setThemeMode,
-    themeBlinkNonce,
     fxEnabled,
     setFxEnabled,
     localDrafts,

@@ -68,6 +68,15 @@ const LOVE_MORSE_LIST: MorseEntry[] = [
   },
 ];
 
+/**
+ * Cipher frequency derived from "WELCOME TO THE INTERNET":
+ * 1) 2-rail Rail Fence -> WLOEOHITREECMTTENENT
+ * 2) Standard QWERTY row-col coordinates (11..37) -> 1229191319261815141313333715151336133615
+ * 3) Square (BigInt exact) + decimal point after 3 digits -> 151.091129...8225 MHz
+ */
+const RADIO_FREQ_MHZ =
+  "151.0911299348601558838763291449003196104144005742150780371551284787537132968225";
+
 // Mount in the persistent shell so changing routes or reloading the feed can't replay it.
 export function HomeOpening() {
   const { pathname } = useLocation();
@@ -197,34 +206,38 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
         onMouseLeave={() => setPaused(false)}
         className="radio-strip"
       >
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <button
-            type="button"
-            onClick={handleNextLanguage}
-            title="切换语言"
-            className="radio-lang"
-          >
-            {currentMorse.lang} {morseIdx + 1}/{LOVE_MORSE_LIST.length} ↻
-          </button>
-          <div
-            ref={morseScrollRef}
-            className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
+        <div className="radio-row">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
               type="button"
-              onClick={() => setDecoded((v) => !v)}
-              title="点击解码 / 还原摩斯电码（窄屏可左右滑动查看完整电码）"
-              className="radio-signal"
+              onClick={handleNextLanguage}
+              title="切换语言"
+              className="radio-lang"
             >
-              {decoded ? currentMorse.decoded : currentMorse.morse}
+              {currentMorse.lang} {morseIdx + 1}/{LOVE_MORSE_LIST.length} ↻
             </button>
+            <div
+              ref={morseScrollRef}
+              className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              <button
+                type="button"
+                onClick={() => setDecoded((v) => !v)}
+                title="点击解码 / 还原摩斯电码（窄屏可左右滑动查看完整电码）"
+                className="radio-signal"
+              >
+                {decoded ? currentMorse.decoded : currentMorse.morse}
+              </button>
+            </div>
+          </div>
+          <div className="radio-tuner">
+            <div className="radio-scope">
+              <SignalWaveCanvas themeMode="dark" enabled={fxEnabled} />
+            </div>
           </div>
         </div>
-        <div className="radio-tuner">
-          <div className="radio-scope">
-            <SignalWaveCanvas themeMode="dark" enabled={fxEnabled} />
-          </div>
-          <span>FM　104.2 MHz</span>
+        <div className="radio-freq-line">
+          FM　{RADIO_FREQ_MHZ} MHz
         </div>
       </div>
     </section>

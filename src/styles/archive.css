@@ -113,11 +113,17 @@ html[data-theme="light"] { --print: #a43324; }
 }
 .radio-strip {
   display: flex;
-  padding: 6px 1.8cqw;
-  gap: 18px;
+  flex-direction: column;
+  padding: 6px 1.8cqw 7px;
+  gap: 5px;
   border-block: 1px solid #59636b;
-  align-items: center;
   background: #06070a;
+}
+.radio-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
 }
 .radio-strip button { cursor: pointer; min-height: 33px; }
 .radio-lang {
@@ -138,8 +144,19 @@ html[data-theme="light"] { --print: #a43324; }
 }
 .radio-strip button:hover { color: white; text-decoration: underline; text-underline-offset: 5px; }
 .radio-strip button:focus-visible { outline-offset: -2px; }
-.radio-tuner { display: flex; align-items: center; gap: 16px; color: var(--caption); font-size: 11px; }
+.radio-tuner { display: flex; align-items: center; gap: 16px; color: var(--caption); font-size: 11px; flex: none; }
 .radio-scope { position: relative; width: 15cqw; height: 30px; }
+.radio-freq-line {
+  border-top: 1px solid #232a32;
+  padding-top: 5px;
+  color: var(--caption);
+  font-size: 11px;
+  letter-spacing: .06em;
+  line-height: 1.45;
+  text-align: right;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
 @container (max-width: 840px) {
   .frame-copy { width: 52%; padding-block: 26px; }
   .frame-copy p { width: 94%; }
@@ -167,8 +184,8 @@ html[data-theme="light"] { --print: #a43324; }
   .frame-links:has(a:nth-child(4)) { width: 100%; }
   .frame-links a { flex: 1 0 42%; padding: 8px 3px; justify-content: center; }
   .frame-counter { top: 10px; right: 10px; bottom: auto; font-size: 9px; }
-  .radio-strip { padding: 4px 3.5cqw; font-size: 11px; }
-  .radio-strip > div:first-child { gap: 7px; }
+  .radio-strip { padding: 4px 3.5cqw 6px; font-size: 11px; }
+  .radio-row > div:first-child { gap: 7px; }
   .radio-lang { padding: 0; }
   .radio-tuner {
     position: absolute;
@@ -180,7 +197,8 @@ html[data-theme="light"] { --print: #a43324; }
     padding: 0 5px;
     background: #020409b0;
   }
-  .radio-scope { width: 13cqw; height: 20px; margin-right: 5px; }
+  .radio-scope { width: 13cqw; height: 20px; margin-right: 0; }
+  .radio-freq-line { text-align: left; font-size: 10px; letter-spacing: .02em; }
   .masthead { position: relative; }
   .radio-signal { font-size: clamp(11px, 3.1cqw, 13px); letter-spacing: 0; }
   .radio-tuner { pointer-events: none; }

@@ -12,12 +12,17 @@ const TELEMETRY_WORDS = [
 ];
 
 /**
- * Nocturnal Post-Soviet radio / tape-deck vertical telemetry along the far right edge.
+ * Nocturnal Post-Soviet radio / 35mm frame vertical telemetry along the far right edge.
  */
 export const TelemetryEdge: React.FC = () => {
   const location = useLocation();
   const { fxEnabled } = useBlog();
   const [tick, setTick] = useState(2);
+  const [frameNo, setFrameNo] = useState(1);
+
+  useEffect(() => {
+    setFrameNo((n) => (n >= 36 ? 1 : n + 1));
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!fxEnabled) return;
@@ -43,7 +48,7 @@ export const TelemetryEdge: React.FC = () => {
       className="zato-telemetry-vertical pointer-events-none fixed right-2.5 top-8 hidden select-none text-[var(--z-telemetry)] xl:block"
     >
       <div className="leading-tight">
-        BLOK-04 // node_{cleanRoute}: {codeA} {wordA} · {codeB} {wordB}
+        BLOK-04 // 35MM-{pad2(frameNo)}A · {cleanRoute}: {codeA} {wordA} · {codeB} {wordB}
       </div>
     </div>
   );

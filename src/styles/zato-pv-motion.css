@@ -90,26 +90,38 @@ html[data-fx="on"] .doomer-rec-pulse {
   animation: zato-route-sweep 300ms var(--z-ease) forwards;
 }
 
-/* Clean, refined page entrance on route change */
+/* Stepped 15fps 35mm film-frame advance on route change (440ms classic preset) */
 @keyframes zato-page-enter {
   0% {
-    opacity: 0;
-    transform: translateY(7px);
+    opacity: 0.14;
+    transform: translateY(22px);
+    filter: brightness(0.84) contrast(1.05);
   }
   100% {
     opacity: 1;
     transform: translateY(0);
+    filter: none;
   }
 }
 
 html[data-fx="on"] .zato-page-cut {
-  animation: zato-page-enter 220ms var(--z-ease);
+  animation: zato-page-enter 405ms steps(6, end);
+  will-change: transform, opacity;
 }
 
-/* Smooth modal backdrop fade */
+/* Stepped 15fps darkroom scrim dim on modal open */
 @keyframes zato-backdrop-in {
   0% {
     opacity: 0;
+  }
+  25% {
+    opacity: 0.35;
+  }
+  55% {
+    opacity: 0.72;
+  }
+  80% {
+    opacity: 0.92;
   }
   100% {
     opacity: 1;
@@ -117,23 +129,106 @@ html[data-fx="on"] .zato-page-cut {
 }
 
 html[data-fx="on"] .zato-backdrop-fade {
-  animation: zato-backdrop-in 150ms ease-out;
+  animation: zato-backdrop-in 260ms steps(1, end);
 }
 
-/* Crisp precision modal open */
+/* Stepped 15fps 35mm film-gate shutter open on modals (Confirm / Search / etc.) */
 @keyframes zato-modal-in {
   0% {
-    opacity: 0;
-    transform: translateY(10px) scale(0.985);
+    opacity: 0.25;
+    transform: translateY(16px);
+    clip-path: inset(40% 0 40% 0);
+    filter: brightness(0.8) contrast(1.06);
+  }
+  20% {
+    opacity: 0.58;
+    transform: translateY(11px);
+    clip-path: inset(24% 0 24% 0);
+    filter: brightness(0.86) contrast(1.04);
+  }
+  42% {
+    opacity: 0.82;
+    transform: translateY(6px);
+    clip-path: inset(11% 0 11% 0);
+    filter: brightness(0.92) contrast(1.02);
+  }
+  66% {
+    opacity: 0.95;
+    transform: translateY(2px);
+    clip-path: inset(3% 0 3% 0);
+    filter: brightness(0.97);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+    filter: none;
   }
 }
 
+@keyframes zato-modal-film-sweep {
+  0% {
+    opacity: 0.94;
+    top: calc(100% - 28px);
+    background-position: 0 0;
+  }
+  20% {
+    opacity: 0.96;
+    top: 72%;
+    background-position: 37px 19px;
+  }
+  42% {
+    opacity: 0.92;
+    top: 44%;
+    background-position: -23px 51px;
+  }
+  66% {
+    opacity: 0.8;
+    top: 18%;
+    background-position: 61px -14px;
+  }
+  86% {
+    opacity: 0.42;
+    top: 0;
+    background-position: -41px 28px;
+  }
+  100% {
+    opacity: 0;
+    top: -28px;
+    background-position: 0 0;
+  }
+}
+
+.zato-modal-snap {
+  position: relative;
+  overflow: hidden;
+}
+
 html[data-fx="on"] .zato-modal-snap {
-  animation: zato-modal-in 190ms var(--z-ease);
+  animation: zato-modal-in 340ms steps(1, end);
+}
+
+html[data-fx="on"] .zato-modal-snap::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 28px;
+  top: calc(100% - 28px);
+  pointer-events: none;
+  z-index: 20;
+  background-color: #060709;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E");
+  border-top: 1px solid rgba(232, 230, 224, 0.34);
+  border-bottom: 1px solid rgba(232, 230, 224, 0.34);
+  opacity: 0;
+  animation: zato-modal-film-sweep 340ms steps(1, end) forwards;
+}
+
+html[data-theme="light"][data-fx="on"] .zato-modal-snap::after {
+  background-color: #16181c;
+  border-top: 1px solid rgba(239, 237, 231, 0.42);
+  border-bottom: 1px solid rgba(239, 237, 231, 0.42);
 }
 
 /* Toast notification slide-in */
@@ -233,6 +328,129 @@ html[data-fx="on"] .zato-card-snap:hover {
 .doomer-corner-box:hover::after {
   opacity: 1;
   transform: translate(0, 0);
+}
+
+/* ==========================================================================
+   ANALOG 35MM CELLULOID FILM-ADVANCE ROUTE TRANSITION (RAF STEPPED)
+   Static styling for matte celluloid band & sprocket margins; frame cadence
+   and position are driven cleanly by FilmSpliceTransition.tsx.
+   ========================================================================== */
+
+.film-gate-edge-static {
+  height: calc(100% + 96px);
+  top: -48px;
+  background-color: rgba(7, 8, 10, 0.78);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 7px,
+    rgba(218, 216, 210, 0.26) 7px,
+    rgba(218, 216, 210, 0.26) 16px,
+    transparent 16px,
+    transparent 24px
+  );
+  background-size: 9px 24px;
+  background-position: center 0;
+  background-repeat: repeat-y;
+  will-change: transform, opacity;
+}
+
+.film-gate-edge-left {
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.film-gate-edge-right {
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+html[data-theme="light"] .film-gate-edge-static {
+  background-color: rgba(24, 26, 29, 0.14);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 7px,
+    rgba(24, 26, 29, 0.28) 7px,
+    rgba(24, 26, 29, 0.28) 16px,
+    transparent 16px,
+    transparent 24px
+  );
+}
+
+html[data-theme="light"] .film-gate-edge-left {
+  border-right: 1px solid rgba(24, 26, 29, 0.16);
+}
+
+html[data-theme="light"] .film-gate-edge-right {
+  border-left: 1px solid rgba(24, 26, 29, 0.16);
+}
+
+.film-edge-mark {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  transform: translateX(-50%);
+  writing-mode: vertical-rl;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: rgba(217, 167, 92, 0.42);
+}
+
+html[data-theme="light"] .film-edge-mark {
+  color: rgba(24, 26, 29, 0.42);
+}
+
+.film-splice-band-static {
+  background-color: #060709;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E");
+  border-top: 1px solid rgba(232, 230, 224, 0.34);
+  border-bottom: 1px solid rgba(232, 230, 224, 0.34);
+  will-change: transform, opacity;
+}
+
+html[data-theme="light"] .film-splice-band-static {
+  background-color: #16181c;
+  border-top: 1px solid rgba(239, 237, 231, 0.42);
+  border-bottom: 1px solid rgba(239, 237, 231, 0.42);
+}
+
+/* Subtle 35mm contact-sheet framing on work thumbnails */
+.doomer-film-thumb {
+  position: relative;
+}
+
+.doomer-film-thumb::before,
+.doomer-film-thumb::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 5px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(9, 11, 13, 0.85) 0px,
+    rgba(9, 11, 13, 0.85) 6px,
+    rgba(217, 167, 92, 0.65) 6px,
+    rgba(217, 167, 92, 0.65) 14px,
+    rgba(9, 11, 13, 0.85) 14px,
+    rgba(9, 11, 13, 0.85) 20px
+  );
+  z-index: 2;
+}
+
+.doomer-film-thumb::before {
+  top: 0;
+}
+
+.doomer-film-thumb::after {
+  bottom: 0;
+}
+
+.group:hover .doomer-film-thumb::before,
+.group:hover .doomer-film-thumb::after {
+  opacity: 1;
 }
 
 /* Respect OS reduced-motion preference */

@@ -65,7 +65,7 @@ export const WorksPage: React.FC = () => {
       <header className="border-y border-[var(--z-border)] bg-[var(--z-bg)] py-6">
         <div className="font-zato-mono mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--z-ink-dim)]">
           <span className="text-[var(--z-gold)]">
-            PORTFOLIO // 独立作品集（不归属任何博客栏目）
+            PORTFOLIO // 作品集
           </span>
           <span>
             WORKS: {pubCount}
@@ -79,7 +79,7 @@ export const WorksPage: React.FC = () => {
               WORKS // 作品集
             </h1>
             <p className="font-zato-body mt-2 mb-0 text-sm text-[var(--z-ink-dim)]">
-              个人项目、工具、Demo 与开源仓库展示，点击任意作品可查看完整说明文章与源码链接。
+              展示个人项目与开源仓库。
             </p>
           </div>
 
@@ -175,7 +175,7 @@ export const WorksPage: React.FC = () => {
               {work.coverImage && (
                 <Link
                   to={`/works/${encodeURIComponent(work.id)}`}
-                  className="block overflow-hidden border-b border-[var(--z-border-dim)] bg-[var(--z-surface)]"
+                  className="doomer-film-thumb block overflow-hidden border-b border-[var(--z-border-dim)] bg-[var(--z-surface)]"
                 >
                   <img
                     src={resolveAssetUrl(work.coverImage)}

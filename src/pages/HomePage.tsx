@@ -183,7 +183,7 @@ export const HomePage: React.FC = () => {
                 {work.coverImage && (
                   <Link
                     to={`/works/${encodeURIComponent(work.id)}`}
-                    className="block overflow-hidden border-b border-[var(--z-border-dim)] bg-[var(--z-surface)]"
+                    className="doomer-film-thumb block overflow-hidden border-b border-[var(--z-border-dim)] bg-[var(--z-surface)]"
                   >
                     <img
                       src={resolveAssetUrl(work.coverImage)}

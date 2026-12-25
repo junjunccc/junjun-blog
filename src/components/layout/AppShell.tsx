@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { SITE_CONFIG } from "../../config/site.config";
 import { useBlog } from "../../context/BlogContext";
 import { Sidebar } from "./Sidebar";
-import { RouteProgressLine } from "../pv/RouteProgressLine";
+import { FilmSpliceTransition } from "../pv/FilmSpliceTransition";
 import { TelemetryEdge } from "../pv/TelemetryEdge";
 
 interface AppShellProps {
@@ -20,8 +20,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       {/* Optional subtle scanline layer */}
       <div className="zato-fx-layer" aria-hidden="true" />
 
-      {/* Sleek 2px gold hairline sweep on route change */}
-      <RouteProgressLine />
+      {/* Quiet 35mm celluloid film-advance on route change */}
+      <FilmSpliceTransition />
 
       {/* Desktop Left Fixed Rail */}
       <div className="hidden lg:sticky lg:top-0 lg:block lg:h-screen">
@@ -60,7 +60,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           </span>
         </header>
 
-        {/* Main Content Viewport with smooth precision page entrance */}
+        {/* Main Content Viewport with stepped 15fps film-frame page entrance */}
         <main className="relative mx-auto w-full max-w-[1160px] flex-1 px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
           <div key={location.pathname} className="zato-page-cut">
             {children}

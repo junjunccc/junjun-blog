@@ -13,6 +13,8 @@ export default defineConfig({
         "**/Z.A.T.O.  I Love the World and Everything In It/**",
         "**/zato2.jpg",
         "**/cnblogs_blog_*.zip",
+        "**/public/generated/**",
+        "**/dist/**",
       ],
     },
   },

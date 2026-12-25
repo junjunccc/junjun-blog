@@ -213,7 +213,7 @@ export const LinksPage: React.FC = () => {
       <header className="border-y border-[var(--z-border)] bg-[var(--z-bg)] py-6">
         <div className="font-zato-mono mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--z-ink-dim)]">
           <span className="text-[var(--z-gold)]">
-            DIRECTORY // 邻站与友情链接
+            DIRECTORY // 友链
           </span>
           <span>NODES: {String(links.length).padStart(2, "0")}</span>
         </div>
@@ -221,7 +221,7 @@ export const LinksPage: React.FC = () => {
           LINKS // 友链
         </h1>
         <p className="font-zato-body mt-2 mb-0 text-sm text-[var(--z-ink-dim)]">
-          茫茫互联网里的同路人、同学与常逛的站点。
+          收录友情链接与常用站点。
         </p>
       </header>
 

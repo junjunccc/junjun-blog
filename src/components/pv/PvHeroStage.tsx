@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { SITE_CONFIG } from "../../config/site.config";
 import { useBlog } from "../../context/BlogContext";
@@ -14,13 +14,63 @@ interface PvHeroStageProps {
   linkCount: number;
 }
 
-const CIPHER_CODE = "10 21 14 10 21 14 0 1 18 3 8 9 22 5";
-const CIPHER_DECODED = "J  U  N  J  U  N  //  A  R  C  H  I  V  E";
+interface MorseEntry {
+  lang: string;
+  morse: string;
+  decoded: string;
+}
+
+/**
+ * Multilingual "I love you" Morse code transmissions:
+ * Verified ITU International & Russian (GOST) Morse code.
+ */
+const LOVE_MORSE_LIST: MorseEntry[] = [
+  {
+    lang: "EN",
+    morse: ".. / .-.. --- ...- . / -.-- --- ..-",
+    decoded: "I LOVE YOU",
+  },
+  {
+    lang: "RU",
+    morse: ".-.- / .-.. ..-- -... .-.. ..-- / - . -... .-.-",
+    decoded: "Я ЛЮБЛЮ ТЕБЯ",
+  },
+  {
+    lang: "ZH",
+    morse: ".-- --- / .- .. / -. ..",
+    decoded: "我爱你 · WO AI NI",
+  },
+  {
+    lang: "JA",
+    morse: ".- .. ... .... .. - . .-. ..-",
+    decoded: "愛してる · AISHITERU",
+  },
+  {
+    lang: "FR",
+    morse: ".--- . / - .- .. -- .",
+    decoded: "JE T'AIME",
+  },
+  {
+    lang: "DE",
+    morse: ".. -.-. .... / .-.. .. . -... . / -.. .. -.-. ....",
+    decoded: "ICH LIEBE DICH",
+  },
+  {
+    lang: "PL",
+    morse: "-.- --- -.-. .... .- -- / -.-. .. .",
+    decoded: "KOCHAM CIĘ",
+  },
+  {
+    lang: "ES",
+    morse: "- . / .- -- ---",
+    decoded: "TE AMO",
+  },
+];
 
 /**
  * Eastern European / Post-Soviet Doomer winter cinema masthead:
  * Concrete Panelka apartment skyline + sparse sodium-lamp windows + drifting
- * snow + flowing oscilloscope signal wave + clean cryptographic footer.
+ * snow + flowing oscilloscope signal wave + multilingual Morse transmission bar.
  */
 export const PvHeroStage: React.FC<PvHeroStageProps> = ({
   sectionCount,
@@ -30,7 +80,25 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
   linkCount,
 }) => {
   const { themeMode, fxEnabled, canWrite } = useBlog();
-  const [cipherDecoded, setCipherDecoded] = useState(false);
+  const [morseIdx, setMorseIdx] = useState(0);
+  const [decoded, setDecoded] = useState(false);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (!fxEnabled || paused) return;
+    const id = window.setInterval(() => {
+      setMorseIdx((i) => (i + 1) % LOVE_MORSE_LIST.length);
+      setDecoded(false);
+    }, 6500);
+    return () => window.clearInterval(id);
+  }, [fxEnabled, paused]);
+
+  const currentMorse = LOVE_MORSE_LIST[morseIdx];
+
+  const handleNextLanguage = () => {
+    setMorseIdx((i) => (i + 1) % LOVE_MORSE_LIST.length);
+    setDecoded(false);
+  };
 
   return (
     <section className="relative overflow-hidden border border-[var(--z-border)] bg-[var(--z-bg)]">
@@ -103,17 +171,33 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
         </div>
       </div>
 
-      {/* Bottom numeric cipher / tape counter strip */}
-      <div className="font-zato-mono flex flex-wrap items-center justify-between gap-2 border-t border-[var(--z-border-dim)] bg-[var(--z-surface)] px-4 py-1.5 text-[10px] tracking-[0.16em] text-[var(--z-ink-muted)]">
-        <button
-          type="button"
-          onClick={() => setCipherDecoded((v) => !v)}
-          title="点击解码 / 编码数字密文"
-          className="cursor-pointer border-0 bg-transparent p-0 font-inherit tracking-[0.16em] text-[var(--z-ink-dim)] hover:text-[var(--z-gold)]"
-        >
-          {cipherDecoded ? CIPHER_DECODED : CIPHER_CODE}
-        </button>
-        <span>FREQ 104.2 // {SITE_CONFIG.copyrightYear} // SIGNAL_OK</span>
+      {/* Bottom multilingual Morse code transmission strip */}
+      <div
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        className="font-zato-mono flex flex-wrap items-center justify-between gap-2 border-t border-[var(--z-border-dim)] bg-[var(--z-surface)] px-4 py-1.5 text-[10px] tracking-[0.14em] text-[var(--z-ink-muted)]"
+      >
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleNextLanguage}
+            title="切换语言"
+            className="cursor-pointer border border-[var(--z-border-dim)] bg-[var(--z-bg)] px-1.5 py-0.5 text-[9px] text-[var(--z-gold)] hover:border-[var(--z-gold)]"
+          >
+            {currentMorse.lang} {morseIdx + 1}/{LOVE_MORSE_LIST.length} ↻
+          </button>
+          <button
+            type="button"
+            onClick={() => setDecoded((v) => !v)}
+            title="点击解码 / 还原摩斯电码"
+            className="cursor-pointer border-0 bg-transparent p-0 text-left font-inherit tracking-[0.16em] text-[var(--z-ink-dim)] hover:text-[var(--z-gold)]"
+          >
+            {decoded ? currentMorse.decoded : currentMorse.morse}
+          </button>
+        </div>
+        <span className="shrink-0">
+          FREQ 104.2 // {SITE_CONFIG.copyrightYear} // SIGNAL_OK
+        </span>
       </div>
     </section>
   );

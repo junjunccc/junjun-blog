@@ -1,4 +1,14 @@
 {
   "version": 1,
-  "links": []
+  "links": [
+    {
+      "id": "link_20261225_ednjn",
+      "name": "pigeon的拟态日常",
+      "url": "https://pigeon-blog-4es.pages.dev/",
+      "avatar": "https://pigeon-blog-4es.pages.dev/avatar.jpg",
+      "description": "",
+      "tag": "",
+      "order": 1
+    }
+  ]
 }

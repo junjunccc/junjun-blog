@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "sections": [
+    {
+      "id": "sec_oi",
+      "slug": "oi",
+      "name": "OI",
+      "code": "01",
+      "description": "算法竞赛，出题或做题记录",
+      "order": 1
+    },
+    {
+      "id": "sec_os",
+      "slug": "os",
+      "name": "OS",
+      "code": "02",
+      "description": "操作系统",
+      "order": 2
+    },
+    {
+      "id": "sec_ml",
+      "slug": "ml",
+      "name": "ML",
+      "code": "03",
+      "description": "机器学习",
+      "order": 3
+    },
+    {
+      "id": "sec_ue",
+      "slug": "ue",
+      "name": "UE",
+      "code": "04",
+      "description": "Unreal Engine 或 Unity",
+      "order": 4
+    },
+    {
+      "id": "sec_misc",
+      "slug": "misc",
+      "name": "杂谈",
+      "code": "05",
+      "description": "动画，漫画，游戏，音乐，电影，书籍，以及日记",
+      "order": 5
+    },
+    {
+      "id": "sec_20261225_jn3tn",
+      "slug": "uestc",
+      "name": "UESTC",
+      "code": "06",
+      "description": "学校相关",
+      "order": 6
+    }
+  ]
+}

@@ -1,0 +1,298 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+/* ==========================================================================
+   Z.A.T.O. // DESIGN SYSTEM TOKENS (DARK & LIGHT ARCHIVAL PAPER)
+   Strict Anti-AI-Slop Rules:
+   - Zero border-radius everywhere (sharp 90deg corners)
+   - Zero backdrop-filter / glassmorphism / soft shadows / neon gradients
+   - Solid high-contrast surfaces + crisp 1px hairlines
+   ========================================================================== */
+
+:root,
+html[data-theme="dark"] {
+  --z-bg: #000000;
+  --z-surface: #0a0a0a;
+  --z-surface-2: #121212;
+  --z-surface-3: #1a1a1a;
+  --z-surface-hover: #0e1217;
+  --z-input-bg: #050505;
+  --z-scrim: rgba(0, 0, 0, 0.85);
+
+  --z-border: #e4e4e4;
+  --z-border-mid: #4a4a4a;
+  --z-border-dim: #262626;
+  --z-border-subtle: #1f1f1f;
+
+  --z-ink-strong: #ffffff;
+  --z-ink: #ececec;
+  --z-ink-body: #b8b8b8;
+  --z-ink-dim: #9a9a9a;
+  --z-ink-muted: #666666;
+  --z-ink-on-strong: #000000;
+
+  /* Authentic palette extracted from Z.A.T.O. gui.rpyc & PV */
+  --z-gold: #DEC17E;
+  --z-gold-ink: #000000;
+  --z-ice: #5b7a99;
+  --z-ice-deep: #3d5166;
+  --z-ice-bright: #8fb4d9;
+  --z-red: #c94040;
+  --z-red-hover: #e04f4f;
+  --z-red-dark: #2a0d0d;
+  --z-red-text: #f08080;
+  --z-red-ink: #ffffff;
+  --z-telemetry: #5a2626;
+
+  --z-code-bg: #07080a;
+  --z-code-header: #111316;
+  --z-quote-bg: #0b0d10;
+  --z-quote-border: #1c2229;
+  --z-quote-ink: #c8d2dc;
+  --z-inline-code-bg: #151515;
+  --z-inline-code-border: #2b2b2b;
+  --z-fx-line: rgba(255, 255, 255, 0.022);
+  --z-scroll-track: #050505;
+  --z-scroll-thumb: #3a3a3a;
+
+  --font-mono: "Courier New", Courier, "ZatoBoyaCour", monospace;
+  --font-body: "ZatoKinghwa", "Songti SC", "SimSun", serif;
+}
+
+html[data-theme="light"] {
+  --z-bg: #f3f1eb;
+  --z-surface: #eae7df;
+  --z-surface-2: #e1ddd3;
+  --z-surface-3: #d7d3c8;
+  --z-surface-hover: #e3e7ec;
+  --z-input-bg: #faf9f5;
+  --z-scrim: rgba(16, 16, 16, 0.72);
+
+  --z-border: #181818;
+  --z-border-mid: #7c786e;
+  --z-border-dim: #cac6ba;
+  --z-border-subtle: #d6d2c7;
+
+  --z-ink-strong: #0d0d0d;
+  --z-ink: #1e1e1e;
+  --z-ink-body: #3e3c37;
+  --z-ink-dim: #5c5850;
+  --z-ink-muted: #7f7b71;
+  --z-ink-on-strong: #f3f1eb;
+
+  /* Vintage letterpress / archival stamp palette on paper */
+  --z-gold: #8c6920;
+  --z-gold-ink: #faf8f2;
+  --z-ice: #3d5a78;
+  --z-ice-deep: #2b435c;
+  --z-ice-bright: #2c4c6b;
+  --z-red: #b32828;
+  --z-red-hover: #961e1e;
+  --z-red-dark: #f4dfdf;
+  --z-red-text: #9c1f1f;
+  --z-red-ink: #ffffff;
+  --z-telemetry: #b58d8d;
+
+  --z-code-bg: #ebe8e0;
+  --z-code-header: #e0ddd3;
+  --z-quote-bg: #e7ebef;
+  --z-quote-border: #c5ced6;
+  --z-quote-ink: #273442;
+  --z-inline-code-bg: #e4e0d6;
+  --z-inline-code-border: #c6c1b5;
+  --z-fx-line: rgba(0, 0, 0, 0.026);
+  --z-scroll-track: #eae7df;
+  --z-scroll-thumb: #a6a297;
+}
+
+html[data-font="kinghwa"] {
+  --font-body: "ZatoKinghwa", "Songti SC", "SimSun", serif;
+}
+
+html[data-font="boya"] {
+  --font-body: "ZatoBoyaCour", "Songti SC", "SimSun", serif;
+}
+
+html[data-font="sans"] {
+  --font-body: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", -apple-system, sans-serif;
+}
+
+/* Global hard-edge guarantee: NO rounded corners anywhere */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--z-bg);
+  color: var(--z-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: var(--z-gold);
+  color: var(--z-gold-ink);
+}
+
+/* Sharp monochrome scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--z-scroll-track);
+  border-left: 1px solid var(--z-border-dim);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--z-scroll-thumb);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--z-gold);
+}
+
+.font-zato-mono {
+  font-family: var(--font-mono);
+}
+
+.font-zato-body {
+  font-family: var(--font-body);
+}
+
+/* Z.A.T.O. gui/frame.png inspired stark box */
+.zato-frame {
+  background-color: var(--z-bg);
+  border: 1px solid var(--z-border);
+}
+
+.zato-panel {
+  background-color: var(--z-surface);
+  border: 1px solid var(--z-border-dim);
+}
+
+/* Hard-edged interactive button (no shadow, no blur, solid state inversion) */
+.zato-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  padding: 0.45rem 0.85rem;
+  background-color: var(--z-bg);
+  color: var(--z-ink);
+  border: 1px solid var(--z-border-mid);
+  cursor: pointer;
+  transition: background-color 80ms linear, color 80ms linear, border-color 80ms linear;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.zato-btn:hover:not(:disabled) {
+  background-color: var(--z-ink-strong);
+  color: var(--z-ink-on-strong);
+  border-color: var(--z-ink-strong);
+}
+
+.zato-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.zato-btn-gold {
+  border-color: var(--z-gold);
+  color: var(--z-gold);
+}
+
+.zato-btn-gold:hover:not(:disabled) {
+  background-color: var(--z-gold);
+  color: var(--z-gold-ink);
+  border-color: var(--z-gold);
+}
+
+.zato-btn-danger {
+  border-color: var(--z-red);
+  color: var(--z-red);
+}
+
+.zato-btn-danger:hover:not(:disabled) {
+  background-color: var(--z-red);
+  color: var(--z-red-ink);
+  border-color: var(--z-red);
+}
+
+.zato-btn-danger-solid {
+  background-color: var(--z-red);
+  color: var(--z-red-ink);
+  border-color: var(--z-red);
+}
+
+.zato-btn-danger-solid:hover:not(:disabled) {
+  background-color: var(--z-red-hover);
+  border-color: var(--z-red-hover);
+  color: var(--z-red-ink);
+}
+
+.zato-input {
+  width: 100%;
+  background-color: var(--z-input-bg);
+  color: var(--z-ink);
+  border: 1px solid var(--z-border-mid);
+  padding: 0.5rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  outline: none;
+}
+
+.zato-input:focus {
+  border-color: var(--z-gold);
+}
+
+/* Optional lightweight PV film grain + scanline layer (pure flat overlay, zero blur) */
+.zato-fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  display: none;
+}
+
+html[data-fx="on"] .zato-fx-layer {
+  display: block;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      var(--z-fx-line) 0px,
+      var(--z-fx-line) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+/* Vertical PV telemetry annotation */
+.zato-telemetry-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  user-select: none;
+}
+
+/* Stamp-like crisp title accent inspired by images/logo/zatotitle.png */
+.zato-wordmark {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 1;
+}

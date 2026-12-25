@@ -1,0 +1,18 @@
+# Dependencies & build output
+node_modules/
+dist/
+.vite/
+
+# Local reference game directory (NEVER commit to GitHub!)
+Z.A.T.O.  I Love the World and Everything In It/
+
+# Generated static artifacts & font split temp files
+public/generated/
+.font-tmp/
+
+# Env & editor files
+.env
+.env.local
+.DS_Store
+Thumbs.db
+*.log

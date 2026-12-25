@@ -1,0 +1,84 @@
+import type {
+  BlogState,
+  LocalGitStatus,
+  Post,
+  Section,
+  UploadedAsset,
+} from "../../types/blog";
+import type { BlogStorageProvider } from "./types";
+
+async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...(init?.headers || {}),
+    },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error((data as { error?: string }).error || `请求失败 (${res.status})`);
+  }
+  return data as T;
+}
+
+export class LocalDevProvider implements BlogStorageProvider {
+  readonly mode = "local" as const;
+  readonly canWrite = true;
+
+  async loadState(): Promise<BlogState> {
+    return requestJson<BlogState>("/__local_cms/state");
+  }
+
+  async saveSections(_previous: Section[], next: Section[]): Promise<Section[]> {
+    const res = await requestJson<{ sections: Section[] }>("/__local_cms/sections", {
+      method: "PUT",
+      body: JSON.stringify({ sections: next }),
+    });
+    return res.sections;
+  }
+
+  async savePost(post: Post): Promise<Post> {
+    const res = await requestJson<{ post: Post }>("/__local_cms/posts", {
+      method: "PUT",
+      body: JSON.stringify(post),
+    });
+    return res.post;
+  }
+
+  async deletePost(post: Post): Promise<void> {
+    await requestJson<{ deleted: string }>(
+      `/__local_cms/posts/${encodeURIComponent(post.fileName)}`,
+      { method: "DELETE" }
+    );
+  }
+
+  async uploadAsset(filename: string, base64: string): Promise<UploadedAsset> {
+    return requestJson<UploadedAsset>("/__local_cms/assets", {
+      method: "POST",
+      body: JSON.stringify({ filename, base64 }),
+    });
+  }
+
+  resolveAssetUrl(src: string): string {
+    if (src.startsWith("content/assets/")) {
+      return `/__local_cms/assets/${encodeURIComponent(
+        src.slice("content/assets/".length)
+      )}`;
+    }
+    return src;
+  }
+}
+
+export async function fetchLocalGitStatus(): Promise<LocalGitStatus> {
+  return requestJson<LocalGitStatus>("/__local_cms/git-status");
+}
+
+export async function pushLocalGitChanges(
+  message?: string
+): Promise<{ ok: boolean; committed: boolean; branch: string; status: LocalGitStatus }> {
+  return requestJson("/__local_cms/git-push", {
+    method: "POST",
+    body: JSON.stringify({ message }),
+  });
+}

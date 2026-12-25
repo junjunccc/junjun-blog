@@ -217,10 +217,10 @@ html[data-fx="on"] .zato-modal-snap::after {
   top: calc(100% - 28px);
   pointer-events: none;
   z-index: 20;
-  background-color: #060709;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E");
-  border-top: 1px solid rgba(232, 230, 224, 0.34);
-  border-bottom: 1px solid rgba(232, 230, 224, 0.34);
+  background-color: #1b1e23;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
+  border-top: 1px solid rgba(217, 167, 92, 0.56);
+  border-bottom: 1px solid rgba(217, 167, 92, 0.56);
   opacity: 0;
   animation: zato-modal-film-sweep 340ms steps(1, end) forwards;
 }
@@ -339,13 +339,13 @@ html[data-fx="on"] .zato-card-snap:hover {
 .film-gate-edge-static {
   height: calc(100% + 96px);
   top: -48px;
-  background-color: rgba(7, 8, 10, 0.78);
+  background-color: rgba(24, 27, 32, 0.88);
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0px,
     transparent 7px,
-    rgba(218, 216, 210, 0.26) 7px,
-    rgba(218, 216, 210, 0.26) 16px,
+    rgba(217, 167, 92, 0.36) 7px,
+    rgba(217, 167, 92, 0.36) 16px,
     transparent 16px,
     transparent 24px
   );
@@ -356,11 +356,11 @@ html[data-fx="on"] .zato-card-snap:hover {
 }
 
 .film-gate-edge-left {
-  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  border-right: 1px solid rgba(217, 167, 92, 0.26);
 }
 
 .film-gate-edge-right {
-  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 1px solid rgba(217, 167, 92, 0.26);
 }
 
 html[data-theme="light"] .film-gate-edge-static {
@@ -392,7 +392,7 @@ html[data-theme="light"] .film-gate-edge-right {
   writing-mode: vertical-rl;
   font-size: 8px;
   letter-spacing: 0.2em;
-  color: rgba(217, 167, 92, 0.42);
+  color: rgba(217, 167, 92, 0.56);
 }
 
 html[data-theme="light"] .film-edge-mark {
@@ -400,10 +400,10 @@ html[data-theme="light"] .film-edge-mark {
 }
 
 .film-splice-band-static {
-  background-color: #060709;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E");
-  border-top: 1px solid rgba(232, 230, 224, 0.34);
-  border-bottom: 1px solid rgba(232, 230, 224, 0.34);
+  background-color: #1b1e23;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
+  border-top: 1px solid rgba(217, 167, 92, 0.56);
+  border-bottom: 1px solid rgba(217, 167, 92, 0.56);
   will-change: transform, opacity;
 }
 

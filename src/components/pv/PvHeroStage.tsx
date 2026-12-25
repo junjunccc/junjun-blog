@@ -116,7 +116,7 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
 
       {/* Main Post-Soviet Winter Panelka Cinema Stage */}
       <div className="doomer-concrete-grid relative overflow-hidden px-6 py-10 sm:px-9 sm:py-12">
-        <PanelkaSkyline themeMode={themeMode} />
+        <PanelkaSkyline themeMode={themeMode} fxEnabled={fxEnabled} />
         <SignalWaveCanvas themeMode={themeMode} enabled={fxEnabled} />
         <SnowDustCanvas
           themeMode={themeMode}
@@ -131,8 +131,8 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
           style={{
             background:
               themeMode === "light"
-                ? "linear-gradient(90deg, rgba(239,237,231,0.92) 0%, rgba(239,237,231,0.72) 55%, rgba(239,237,231,0.18) 100%)"
-                : "linear-gradient(90deg, rgba(9,11,13,0.92) 0%, rgba(9,11,13,0.74) 55%, rgba(9,11,13,0.22) 100%)",
+                ? "linear-gradient(90deg, rgba(239,237,231,0.9) 0%, rgba(239,237,231,0.68) 52%, rgba(239,237,231,0.12) 100%)"
+                : "linear-gradient(90deg, rgba(9,11,13,0.9) 0%, rgba(9,11,13,0.68) 52%, rgba(9,11,13,0.14) 100%)",
           }}
         />
 

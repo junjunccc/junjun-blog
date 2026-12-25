@@ -16,7 +16,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const { toasts, dismissToast, storageMode, canWrite } = useBlog();
 
   return (
-    <div className="flex min-h-screen bg-[var(--z-bg)] text-[var(--z-ink)]">
+    <div className="doomer-concrete-wall flex min-h-screen text-[var(--z-ink)]">
+      {/* Raw brutalist concrete mineral grain overlay */}
+      <div className="doomer-concrete-grain" aria-hidden="true" />
+
       {/* Optional subtle scanline layer */}
       <div className="zato-fx-layer" aria-hidden="true" />
 

@@ -7,10 +7,13 @@ interface SignalWaveCanvasProps {
   className?: string;
 }
 
+const PIXEL_SIZE = 3; // Unified 3x3 screen-pixel grid matching PanelkaSkyline & SnowDustCanvas
+const FRAME_INTERVAL_MS = 1000 / 15; // Strict 15fps stepped cadence (~66.7ms)
+
 /**
- * Inspired directly by Z.A.T.O. PV 00:05-00:06:
- * Flowing hairline oscilloscope sine waves converging into a subtle
- * chromatic-split central ring on pitch black (or graphite on archival paper).
+ * Crisp pixel-art strict sine wave oscilloscope at 15fps.
+ * Pure mathematical sine functions: y(x, t) = cy + A * sin(k * x + ω * t + φ)
+ * rendered onto an integer low-res pixel buffer with nearest-neighbor scaling.
  */
 export const SignalWaveCanvas: React.FC<SignalWaveCanvasProps> = ({
   themeMode,
@@ -18,7 +21,6 @@ export const SignalWaveCanvas: React.FC<SignalWaveCanvasProps> = ({
   className = "",
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const pointerRef = useRef({ x: 0.72, y: 0.5, active: false });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -30,118 +32,110 @@ export const SignalWaveCanvas: React.FC<SignalWaveCanvasProps> = ({
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    let width = 1;
-    let height = 1;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let pw = 1;
+    let ph = 1;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      width = Math.max(1, rect.width);
-      height = Math.max(1, rect.height);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pw = Math.max(32, Math.floor(rect.width / PIXEL_SIZE));
+      ph = Math.max(24, Math.floor(rect.height / PIXEL_SIZE));
+      canvas.width = pw;
+      canvas.height = ph;
+      ctx.imageSmoothingEnabled = false;
     };
 
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
 
-    const parent = canvas.parentElement;
-    const onMove = (e: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      pointerRef.current = {
-        x: Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)),
-        y: Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height)),
-        active: true,
-      };
-    };
-    const onLeave = () => {
-      pointerRef.current.active = false;
-    };
-    parent?.addEventListener("mousemove", onMove);
-    parent?.addEventListener("mouseleave", onLeave);
-
     const isLight = themeMode === "light";
-    let phase = 0;
-    let smoothY = 0.5;
+    let frame = 0;
     let rafId = 0;
 
-    const draw = (t: number) => {
-      ctx.clearRect(0, 0, width, height);
-
-      const targetY = pointerRef.current.active ? pointerRef.current.y : 0.5;
-      smoothY += (targetY - smoothY) * 0.06;
-
-      const cx = width * 0.76;
-      const cy = height * (0.46 + (smoothY - 0.5) * 0.14);
-      const baseR = Math.min(width, height) * 0.24;
-
-      // 3 subtle flowing oscilloscope waves (PV 00:05-00:06)
-      const waves = [
-        { amp: height * 0.14, freq: 0.011, speed: 1.0, alpha: isLight ? 0.18 : 0.22, offset: 0 },
-        { amp: height * 0.1, freq: 0.014, speed: -0.72, alpha: isLight ? 0.13 : 0.15, offset: 1.9 },
-        { amp: height * 0.07, freq: 0.018, speed: 0.55, alpha: isLight ? 0.09 : 0.11, offset: 3.7 },
-      ];
-
-      for (const wv of waves) {
-        ctx.beginPath();
-        for (let x = 0; x <= width; x += 4) {
-          // Gently pull wave toward the convergence ring center
-          const dx = (x - cx) / (width * 0.45);
-          const env = 0.35 + 0.65 * Math.exp(-dx * dx * 0.9);
-          const y =
-            cy +
-            Math.sin(x * wv.freq + t * wv.speed + wv.offset) * wv.amp * env;
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+    const drawPixelSine = (
+      cy: number,
+      amp: number,
+      k: number,
+      phaseShift: number,
+      color: string
+    ) => {
+      ctx.fillStyle = color;
+      let prevY: number | null = null;
+      for (let x = 0; x < pw; x++) {
+        const y = Math.round(cy + amp * Math.sin(k * x + phaseShift));
+        if (prevY === null) {
+          ctx.fillRect(x, y, 1, 1);
+        } else if (Math.abs(y - prevY) <= 1) {
+          ctx.fillRect(x, y, 1, 1);
+        } else {
+          const y0 = Math.min(prevY, y);
+          const y1 = Math.max(prevY, y);
+          ctx.fillRect(x, y0, 1, y1 - y0 + 1);
         }
-        ctx.strokeStyle = isLight
-          ? `rgba(28, 28, 28, ${wv.alpha})`
-          : `rgba(235, 235, 235, ${wv.alpha})`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        prevY = y;
+      }
+    };
+
+    const draw = (f: number) => {
+      ctx.clearRect(0, 0, pw, ph);
+      const t = f * 0.14;
+      const cy = Math.floor(ph * 0.44);
+
+      // Subtle 1px pixel horizontal zero-axis + evenly spaced ticks
+      ctx.fillStyle = isLight
+        ? "rgba(24, 27, 31, 0.1)"
+        : "rgba(220, 226, 232, 0.08)";
+      for (let x = 0; x < pw; x += 2) {
+        ctx.fillRect(x, cy, 1, 1);
+      }
+      for (let x = 8; x < pw; x += 24) {
+        ctx.fillRect(x, cy - 1, 1, 3);
       }
 
-      // Converging elliptical rings with subtle RGB chromatic edge split (PV 00:06)
-      const rings = [
-        { rx: baseR * 1.06, ry: baseR * 0.94, rot: t * 0.18, dx: -1.4, color: isLight ? "rgba(44, 108, 148, 0.28)" : "rgba(75, 210, 255, 0.32)" },
-        { rx: baseR * 0.98, ry: baseR * 1.05, rot: -t * 0.15, dx: 1.4, color: isLight ? "rgba(176, 46, 46, 0.25)" : "rgba(235, 70, 90, 0.3)" },
-        { rx: baseR, ry: baseR * 0.96, rot: t * 0.09, dx: 0, color: isLight ? "rgba(24, 24, 24, 0.32)" : "rgba(245, 245, 245, 0.38)" },
-      ];
-
-      for (const r of rings) {
-        ctx.beginPath();
-        ctx.ellipse(cx + r.dx, cy, Math.max(8, r.rx), Math.max(8, r.ry), r.rot, 0, Math.PI * 2);
-        ctx.strokeStyle = r.color;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
+      // 3 strict mathematical sine waves: y = cy + A * sin(k * x + ω * t + φ)
+      drawPixelSine(
+        cy,
+        ph * 0.16,
+        0.048,
+        t * 0.65 + 2.4,
+        isLight ? "rgba(58, 86, 114, 0.28)" : "rgba(149, 181, 212, 0.26)"
+      );
+      drawPixelSine(
+        cy,
+        ph * 0.22,
+        0.036,
+        -t * 0.9 + 1.1,
+        isLight ? "rgba(140, 99, 28, 0.36)" : "rgba(217, 167, 92, 0.38)"
+      );
+      drawPixelSine(
+        cy,
+        ph * 0.28,
+        0.028,
+        t * 1.15,
+        isLight ? "rgba(20, 24, 28, 0.42)" : "rgba(232, 236, 240, 0.42)"
+      );
     };
 
     if (!enabled || reducedMotion) {
-      draw(0.8);
-      return () => {
-        observer.disconnect();
-        parent?.removeEventListener("mousemove", onMove);
-        parent?.removeEventListener("mouseleave", onLeave);
-      };
+      draw(6);
+      return () => observer.disconnect();
     }
 
-    const tick = () => {
-      phase += 0.018;
-      draw(phase);
-      rafId = window.requestAnimationFrame(tick);
+    let lastTick = 0;
+    const loop = (ts: number) => {
+      if (ts - lastTick >= FRAME_INTERVAL_MS) {
+        lastTick = ts;
+        frame += 1;
+        draw(frame);
+      }
+      rafId = window.requestAnimationFrame(loop);
     };
-    rafId = window.requestAnimationFrame(tick);
+    draw(0);
+    rafId = window.requestAnimationFrame(loop);
 
     return () => {
       window.cancelAnimationFrame(rafId);
       observer.disconnect();
-      parent?.removeEventListener("mousemove", onMove);
-      parent?.removeEventListener("mouseleave", onLeave);
     };
   }, [themeMode, enabled]);
 
@@ -150,6 +144,7 @@ export const SignalWaveCanvas: React.FC<SignalWaveCanvasProps> = ({
       ref={canvasRef}
       aria-hidden="true"
       className={`pointer-events-none absolute inset-0 h-full w-full ${className}`}
+      style={{ imageRendering: "pixelated" }}
     />
   );
 };

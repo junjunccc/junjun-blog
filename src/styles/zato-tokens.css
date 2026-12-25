@@ -135,6 +135,61 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Global raw precast concrete slab texture (formwork seams + tie-rod pinholes + mineral patina) */
+.doomer-concrete-wall {
+  background-color: var(--z-bg);
+  background-image:
+    /* Formwork tie-rod pinholes at precast slab corners */
+    radial-gradient(circle at 18px 18px, rgba(0, 0, 0, 0.36) 1.4px, transparent 1.7px),
+    radial-gradient(circle at 162px 18px, rgba(0, 0, 0, 0.36) 1.4px, transparent 1.7px),
+    radial-gradient(circle at 18px 162px, rgba(0, 0, 0, 0.36) 1.4px, transparent 1.7px),
+    radial-gradient(circle at 162px 162px, rgba(0, 0, 0, 0.36) 1.4px, transparent 1.7px),
+    /* Precast concrete slab joints (180x180 architectural panels) */
+    linear-gradient(to right, rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+    /* Subtle damp mineral mottling across wall */
+    radial-gradient(ellipse 680px 420px at 18% 22%, rgba(149, 181, 212, 0.032), transparent 72%),
+    radial-gradient(ellipse 560px 380px at 84% 74%, rgba(217, 167, 92, 0.024), transparent 70%);
+  background-size:
+    180px 180px,
+    180px 180px,
+    180px 180px,
+    180px 180px,
+    180px 180px,
+    180px 180px,
+    100% 100%,
+    100% 100%;
+  background-attachment: fixed;
+}
+
+html[data-theme="light"] .doomer-concrete-wall {
+  background-image:
+    radial-gradient(circle at 18px 18px, rgba(24, 26, 30, 0.14) 1.4px, transparent 1.7px),
+    radial-gradient(circle at 162px 18px, rgba(24, 26, 30, 0.14) 1.4px, transparent 1.7px),
+    radial-gradient(circle at 18px 162px, rgba(24, 26, 30, 0.14) 1.4px, transparent 1.7px),
+    radial-gradient(circle at 162px 162px, rgba(24, 26, 30, 0.14) 1.4px, transparent 1.7px),
+    linear-gradient(to right, rgba(24, 26, 30, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 26, 30, 0.045) 1px, transparent 1px),
+    radial-gradient(ellipse 680px 420px at 18% 22%, rgba(58, 86, 114, 0.035), transparent 72%),
+    radial-gradient(ellipse 560px 380px at 84% 74%, rgba(140, 99, 28, 0.03), transparent 70%);
+}
+
+/* Fine monochrome concrete mineral tooth overlay (always crisp, zero blur) */
+.doomer-concrete-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 38;
+  opacity: 0.075;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23c)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+html[data-theme="light"] .doomer-concrete-grain {
+  opacity: 0.055;
+}
+
 ::selection {
   background-color: var(--z-gold);
   color: var(--z-gold-ink);

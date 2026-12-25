@@ -4,6 +4,7 @@ import { SITE_CONFIG } from "../../config/site.config";
 import { useBlog } from "../../context/BlogContext";
 import { Sidebar } from "./Sidebar";
 import { FilmSpliceTransition } from "../pv/FilmSpliceTransition";
+import { HomeOpening } from "../pv/PvHeroStage";
 import { TelemetryEdge } from "../pv/TelemetryEdge";
 
 interface AppShellProps {
@@ -27,6 +28,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
       {/* Optional subtle scanline layer */}
       <div className="zato-fx-layer" aria-hidden="true" />
+
+      <HomeOpening />
 
       {/* Quiet 35mm celluloid film-advance on route change */}
       <FilmSpliceTransition />
@@ -52,24 +55,25 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       {/* Right Main Stage */}
       <div className="relative flex min-w-0 flex-1 flex-col">
         {/* Mobile Header Bar */}
-        <header className="flex items-center justify-between border-b border-[var(--z-border)] bg-[var(--z-bg)] px-4 py-3 lg:hidden">
+        <header className="mobile-rail flex items-center justify-between border-b border-[var(--z-border-dim)] bg-[var(--z-bg)] px-4 py-3 lg:hidden">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="zato-btn px-2.5 py-1 text-xs"
+            aria-label="菜单 MENU"
+            className="menu-trigger"
           >
-            [ MENU ]
+            <span aria-hidden="true" /> MENU
           </button>
-          <span className="zato-wordmark zato-chroma text-base text-[var(--z-ink-strong)]">
+          <span className="rail-title text-base text-[var(--z-ink-strong)]">
             {SITE_CONFIG.title}
           </span>
-          <span className="font-zato-mono text-[10px] text-[var(--z-red)]">
+          <span className="font-zato-mono text-xs text-[var(--z-red-text)]">
             {canWrite ? "RW" : "RO"}
           </span>
         </header>
 
-        {/* Main Content Viewport with stepped 15fps film-frame page entrance */}
-        <main className="relative mx-auto w-full max-w-[1160px] flex-1 px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
+        {/* Keyed main viewport, separate from the film overlay */}
+        <main className="relative mx-auto w-full max-w-[1192px] flex-1 px-4 pt-4 pb-10 sm:px-8 sm:pt-7 xl:px-12">
           <div key={location.pathname} className="zato-page-cut">
             {children}
           </div>

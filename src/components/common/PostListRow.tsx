@@ -28,10 +28,10 @@ export const PostListRow: React.FC<PostListRowProps> = ({
   const readMins = estimateReadingMinutes(post.content);
 
   return (
-    <article className="zato-card-snap group border border-[var(--z-border-dim)] border-l-2 border-l-[var(--z-ice)] bg-[var(--z-bg)] p-5 hover:border-[var(--z-border)] hover:border-l-[var(--z-gold)] hover:bg-[var(--z-surface)]">
-      <div className="font-zato-mono mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--z-ink-dim)]">
+    <article className="archive-entry group">
+      <time dateTime={post.createdAt}>{formatDateShort(post.createdAt)}</time>
+      <div className="entry-meta">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="text-[var(--z-gold)]">{formatDateShort(post.createdAt)}</span>
           {section && (
             <Link
               to={`/s/${encodeURIComponent(section.slug)}`}
@@ -75,25 +75,20 @@ export const PostListRow: React.FC<PostListRowProps> = ({
 
       <Link
         to={`/p/${encodeURIComponent(post.id)}`}
-        className="block no-underline"
+        className="entry-link"
       >
-        <h2 className="font-zato-body m-0 text-xl font-bold text-[var(--z-ink-strong)] group-hover:text-[var(--z-gold)]">
+        <h2>
           {post.title}
         </h2>
-        <p className="font-zato-body mt-2 mb-0 text-sm leading-relaxed text-[var(--z-ink-dim)]">
+        <p>
           {post.excerpt}
         </p>
       </Link>
 
       {post.tags.length > 0 && (
-        <div className="font-zato-mono mt-3 flex flex-wrap gap-2">
+        <div className="entry-tags">
           {post.tags.map((tag) => (
-            <span
-              key={tag}
-              className="border border-[var(--z-border-dim)] bg-[var(--z-surface)] px-1.5 py-0.5 text-[11px] text-[var(--z-ink-dim)]"
-            >
-              #{tag}
-            </span>
+            <span key={tag}>#{tag}</span>
           ))}
         </div>
       )}

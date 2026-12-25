@@ -210,7 +210,7 @@ export const LinksPage: React.FC = () => {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <header className="border-y border-[var(--z-border)] bg-[var(--z-bg)] py-6">
+      <header className="reel-header">
         <div className="font-zato-mono mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--z-ink-dim)]">
           <span className="text-[var(--z-gold)]">
             DIRECTORY // 友链

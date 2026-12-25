@@ -85,7 +85,7 @@ export const SectionPage: React.FC = () => {
   return (
     <div className="space-y-8">
       {/* Section Header */}
-      <header className="border-y border-[var(--z-border)] bg-[var(--z-bg)] py-6">
+      <header className="reel-header">
         <div className="font-zato-mono mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--z-ink-dim)]">
           <span className="text-[var(--z-gold)]">
             SECTOR {section.code} // SLUG: {section.slug}
@@ -122,7 +122,7 @@ export const SectionPage: React.FC = () => {
       {/* Filters */}
       {(tags.length > 0 || (canWrite && draftCount > 0)) && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--z-border-dim)] pb-3">
-          <div className="font-zato-mono flex flex-wrap gap-1.5 text-[11px]">
+          <div className="archive-tags">
             <button
               type="button"
               onClick={() => setSelectedTag(null)}
@@ -195,7 +195,7 @@ export const SectionPage: React.FC = () => {
           )}
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="archive-feed">
           {filteredPosts.map((post) => (
             <PostListRow
               key={post.id}

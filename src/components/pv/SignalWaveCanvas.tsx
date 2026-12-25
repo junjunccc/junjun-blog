@@ -8,7 +8,7 @@ interface SignalWaveCanvasProps {
   className?: string;
 }
 
-const PIXEL_SIZE = 3; // Unified 3x3 screen-pixel grid matching PanelkaSkyline & SnowDustCanvas
+const PIXEL_SIZE = 1; // One-pixel traces on the narrow receiver display.
 const FRAME_INTERVAL_MS = 1000 / 15; // Strict 15fps stepped cadence (~66.7ms)
 
 /**
@@ -80,23 +80,23 @@ export const SignalWaveCanvas: React.FC<SignalWaveCanvasProps> = ({
       drawPixelSine(
         cy,
         ph * 0.16,
-        0.048,
+        0.148,
         t * 0.65 + 2.4,
         isLight ? "rgba(58, 86, 114, 0.28)" : "rgba(149, 181, 212, 0.26)"
       );
       drawPixelSine(
         cy,
         ph * 0.22,
-        0.036,
+        0.096,
         -t * 0.9 + 1.1,
-        isLight ? "rgba(140, 99, 28, 0.36)" : "rgba(217, 167, 92, 0.38)"
+        isLight ? "rgba(140, 99, 28, 0.36)" : "rgba(211, 96, 83, 0.8)"
       );
       drawPixelSine(
         cy,
         ph * 0.28,
-        0.028,
+        0.078,
         t * 1.15,
-        isLight ? "rgba(20, 24, 28, 0.42)" : "rgba(232, 236, 240, 0.42)"
+        isLight ? "rgba(20, 24, 28, 0.42)" : "rgba(176, 202, 221, 0.86)"
       );
     };
 

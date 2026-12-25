@@ -32,20 +32,6 @@ html[data-theme="light"] .zato-chroma {
     1px 0 0 rgba(168, 43, 43, 0.3);
 }
 
-/* Faint architectural brutalist prefab concrete grid */
-.doomer-concrete-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-html[data-theme="light"] .doomer-concrete-grid {
-  background-image:
-    linear-gradient(to right, rgba(20, 24, 28, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(20, 24, 28, 0.04) 1px, transparent 1px);
-}
-
 /* Melancholic nocturnal tape-deck REC indicator pulse */
 @keyframes doomer-rec-breathe {
   0%,
@@ -90,23 +76,100 @@ html[data-fx="on"] .doomer-rec-pulse {
   animation: zato-route-sweep 300ms var(--z-ease) forwards;
 }
 
-/* Stepped 15fps 35mm film-frame advance on route change (440ms classic preset) */
-@keyframes zato-page-enter {
-  0% {
-    opacity: 0.14;
-    transform: translateY(22px);
-    filter: brightness(0.84) contrast(1.05);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-    filter: none;
-  }
+/* First visit to the home page. The existing route splice stays independent. */
+.home-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  user-select: none;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  background: #040508;
+  color: #e9e7df;
+  animation: opening-cut 1350ms steps(1, end) both;
+}
+.opening-negative {
+  position: absolute;
+  inset: 0;
+  background: url("/art/blok-04.svg") 76% center / cover;
+  filter: grayscale(1) sepia(.46) hue-rotate(157deg) saturate(1.52) contrast(1.3);
+  animation: opening-exposure 1350ms steps(1, end) both;
+}
+.opening-band {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 22px 0;
+  border-block: 1px solid #949dab9c;
+  background: #060608;
+  font: clamp(11px, 3.6vw, 14px)/1.25 var(--font-mono);
+  letter-spacing: .08em;
+  animation: opening-caption 1350ms steps(1, end) both;
+}
+.opening-band span {
+  max-width: calc(100vw - 32px);
+  text-align: center;
+  text-wrap: balance;
+}
+.opening-scope {
+  position: relative;
+  width: min(182px, 56vw);
+  height: 26px;
+  mask-image: linear-gradient(90deg, transparent, black 28% 72%, transparent);
+}
+@keyframes opening-cut {
+  0%, 44% { clip-path: inset(0); }
+  51% { clip-path: inset(6% 0 7%); }
+  57% { clip-path: inset(21% 0 22%); }
+  64% { clip-path: inset(39% 0); }
+  70%, 100% { clip-path: inset(50% 0); }
+}
+@keyframes opening-exposure {
+  0%  { opacity: .08; transform: scale(1.12); }
+  14% { opacity: .13; transform: scale(1.03); }
+  26% { opacity: .32; transform: scale(1.02); }
+  34% { opacity: .77; transform: none; }
+  42% { opacity: .73; transform: translateY(2px); }
+  54%, 100% { opacity: .05; }
+}
+@keyframes opening-caption {
+  0%  { opacity: .52; }
+  10% { opacity: .9; }
+  17% { opacity: 1; transform: translateY(1.5px); }
+  22%, 56% { opacity: 1; transform: none; }
+  65%, 100% { opacity: 0; }
+}
+/* Time the existing title registration to the shutter, only while it is present. */
+html[data-fx="on"] .home-opening ~ * .archive-title svg {
+  animation-delay: 810ms;
+  animation-fill-mode: backwards;
+}
+.home-opening ~ * .cinema-still {
+  animation: opening-still 1350ms steps(1, end) both;
+}
+@keyframes opening-still {
+  0%, 49% { transform: scale(1.1); filter: grayscale(1); }
+  60% { transform: scale(1.03); filter: grayscale(.56); }
+  73%, 100% { transform: none; filter: none; }
+}
+html[data-fx="off"] .home-opening { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .home-opening { display: none; }
 }
 
-html[data-fx="on"] .zato-page-cut {
-  animation: zato-page-enter 405ms steps(6, end);
-  will-change: transform, opacity;
+/* The heading is the only moving type on the opening frame. */
+@keyframes print-register {
+  0%   { transform: scale(1.15) translateX(-3%); filter: drop-shadow(5px 0 #a92822) drop-shadow(-5px 0 #335e98); }
+  26%  { transform: scale(1.06) translateX(1%); filter: drop-shadow(-3px 0 #c54447) drop-shadow(3px 0 #588bc0); }
+  48%  { transform: scale(1.01); filter: drop-shadow(2px 0 #be443b) drop-shadow(-1px 0 #527498); }
+  72%  { transform: none; filter: none; }
+}
+html[data-fx="on"] .archive-title svg {
+  transform-origin: 40% 50%;
+  animation: print-register 480ms steps(1, end);
 }
 
 /* Stepped 15fps darkroom scrim dim on modal open */
@@ -247,39 +310,6 @@ html[data-fx="on"] .zato-toast-enter {
   animation: zato-toast-in 200ms var(--z-ease);
 }
 
-/* Sidebar frameless link smooth micro-glide + hover underline */
-.zato-menu-item {
-  position: relative;
-  transition:
-    color 150ms var(--z-ease),
-    border-color 150ms var(--z-ease),
-    transform 160ms var(--z-ease),
-    background-color 150ms ease;
-}
-
-.zato-menu-item::after {
-  content: "";
-  position: absolute;
-  left: 0.75rem;
-  right: 0.25rem;
-  bottom: 2px;
-  height: 1px;
-  background-color: currentColor;
-  opacity: 0.42;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 180ms var(--z-ease);
-  pointer-events: none;
-}
-
-html[data-fx="on"] .zato-menu-item:hover {
-  transform: translateX(3px);
-}
-
-html[data-fx="on"] .zato-menu-item:hover::after {
-  transform: scaleX(1);
-}
-
 /* Card hover subtle precision lift */
 .zato-card-snap {
   transition:
@@ -330,87 +360,72 @@ html[data-fx="on"] .zato-card-snap:hover {
   transform: translate(0, 0);
 }
 
-/* ==========================================================================
-   ANALOG 35MM CELLULOID FILM-ADVANCE ROUTE TRANSITION (RAF STEPPED)
-   Static styling for matte celluloid band & sprocket margins; frame cadence
-   and position are driven cleanly by FilmSpliceTransition.tsx.
-   ========================================================================== */
-
-.film-gate-edge-static {
-  height: calc(100% + 96px);
-  top: -48px;
-  background-color: rgba(24, 27, 32, 0.88);
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 7px,
-    rgba(217, 167, 92, 0.36) 7px,
-    rgba(217, 167, 92, 0.36) 16px,
-    transparent 16px,
-    transparent 24px
-  );
-  background-size: 9px 24px;
-  background-position: center 0;
-  background-repeat: repeat-y;
-  will-change: transform, opacity;
+/* Seven discrete exposures in 440ms. Frames 2 and 3 hold the same
+   subtitle position while the stock slips vertically behind it. */
+.film-gate {
+  --gate: 7%;
+  --slip: -4%;
+  --exposure: 1;
+  --caption-height: clamp(54px, 11vh, 104px);
+  clip-path: inset(var(--gate) 0);
+  background: #030407;
+  opacity: var(--exposure);
 }
-
-.film-gate-edge-left {
-  border-right: 1px solid rgba(217, 167, 92, 0.26);
-}
-
-.film-gate-edge-right {
-  border-left: 1px solid rgba(217, 167, 92, 0.26);
-}
-
-html[data-theme="light"] .film-gate-edge-static {
-  background-color: rgba(24, 26, 29, 0.14);
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 7px,
-    rgba(24, 26, 29, 0.28) 7px,
-    rgba(24, 26, 29, 0.28) 16px,
-    transparent 16px,
-    transparent 24px
-  );
-}
-
-html[data-theme="light"] .film-gate-edge-left {
-  border-right: 1px solid rgba(24, 26, 29, 0.16);
-}
-
-html[data-theme="light"] .film-gate-edge-right {
-  border-left: 1px solid rgba(24, 26, 29, 0.16);
-}
-
-.film-edge-mark {
+.film-print {
   position: absolute;
-  top: 42%;
-  left: 50%;
-  transform: translateX(-50%);
-  writing-mode: vertical-rl;
-  font-size: 8px;
-  letter-spacing: 0.2em;
-  color: rgba(217, 167, 92, 0.56);
+  inset: -12% -4%;
+  background: url("/art/blok-04.svg") 80% 51% / cover;
+  filter: grayscale(1) contrast(1.24) sepia(.57) hue-rotate(157deg) saturate(1.4);
+  transform: translateY(var(--slip));
 }
-
-html[data-theme="light"] .film-edge-mark {
-  color: rgba(24, 26, 29, 0.42);
+.film-print::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, #02070955 2px 3px);
 }
-
 .film-splice-band-static {
-  background-color: #1b1e23;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
-  border-top: 1px solid rgba(217, 167, 92, 0.56);
-  border-bottom: 1px solid rgba(217, 167, 92, 0.56);
-  will-change: transform, opacity;
+  position: absolute;
+  inset: 50% 0 auto;
+  transform: translateY(-50%);
+  height: var(--caption-height);
+  background: #030405;
+  border-block: 1px solid #b9ced2aa;
+  color: #dddcd5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5%;
+  font: 11px/1.5 var(--font-mono);
+  letter-spacing: .12em;
+  white-space: nowrap;
 }
-
-html[data-theme="light"] .film-splice-band-static {
-  background-color: #16181c;
-  border-top: 1px solid rgba(239, 237, 231, 0.42);
-  border-bottom: 1px solid rgba(239, 237, 231, 0.42);
+.film-splice-band-static span:nth-child(2) {
+  font-size: clamp(8px, 1.2vw, 14px);
+  letter-spacing: 0;
+}
+.film-edge {
+  position: absolute;
+  inset: 0;
+  margin-inline: 5px;
+  background: linear-gradient(#bcd2e1 36%, transparent 36%) left / 8px 22px repeat-y,
+              linear-gradient(#bcd2e1 36%, transparent 36%) right / 8px 22px repeat-y;
+  opacity: .6;
+}
+.film-gate[data-frame="0"] { --gate: 43%; --exposure: .96; }
+.film-gate[data-frame="1"] { --gate: 24%; --slip: 4%; }
+.film-gate[data-frame="2"] { --gate: 12%; --slip: 0%; }
+.film-gate[data-frame="3"] { --gate: 12%; --slip: -1%; }
+.film-gate[data-frame="4"] { --gate: 28%; --slip: -7%; --exposure: .94; }
+.film-gate[data-frame="5"] { --gate: 44%; --slip: -9%; --exposure: .38; }
+.film-gate[data-frame="6"] { --gate: 49%; --exposure: .15; }
+.film-gate[data-frame="1"] .film-print { filter: grayscale(1) contrast(1.32) sepia(.9); }
+.film-gate[data-frame="2"] .film-splice-band-static span { text-shadow: -2px 0 #4975d2, 2px 0 #c7383a; }
+html[data-theme="light"] .film-print { opacity: .85; }
+html[data-theme="light"] .film-gate { background: var(--z-surface); }
+@media (max-width: 540px) {
+  .film-splice-band-static { justify-content: center; }
+  .film-splice-band-static span:not(:nth-child(2)) { display: none; }
 }
 
 /* Subtle 35mm contact-sheet framing on work thumbnails */
@@ -454,11 +469,14 @@ html[data-theme="light"] .film-splice-band-static {
 }
 
 /* Respect OS reduced-motion preference */
+html[data-fx="off"] *, html[data-fx="off"] *::before, html[data-fx="off"] *::after {
+  transition: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation: none !important;
     transition-duration: 0.01ms !important;
   }
 }

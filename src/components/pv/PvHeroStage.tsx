@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { SITE_CONFIG } from "../../config/site.config";
 import { useBlog } from "../../context/BlogContext";
 import { SnowDustCanvas } from "./SnowDustCanvas";
 import { SignalWaveCanvas } from "./SignalWaveCanvas";
-import { PanelkaSkyline } from "./PanelkaSkyline";
+import { ArchiveTitle } from "./ArchiveTitle";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 
 interface PvHeroStageProps {
@@ -68,11 +68,60 @@ const LOVE_MORSE_LIST: MorseEntry[] = [
   },
 ];
 
-/**
- * Eastern European / Post-Soviet Doomer winter cinema masthead:
- * Concrete Panelka apartment skyline + sparse sodium-lamp windows + drifting
- * snow + flowing oscilloscope signal wave + multilingual Morse transmission bar.
- */
+// Mount in the persistent shell so changing routes or reloading the feed can't replay it.
+export function HomeOpening() {
+  const { pathname } = useLocation();
+  const { fxEnabled, error } = useBlog();
+  const reducedMotion = useReducedMotion();
+  const eligible = pathname === "/" && fxEnabled && !reducedMotion && !error;
+  const [signal, setSignal] = useState(() =>
+    eligible
+      ? LOVE_MORSE_LIST[Math.floor(Math.random() * LOVE_MORSE_LIST.length)]
+      : null
+  );
+
+  useEffect(() => {
+    if (!signal) return;
+    const finish = () => setSignal(null);
+    if (!eligible) {
+      finish();
+      return;
+    }
+
+    // Never capture input or delay the action that dismissed the opening.
+    const events = ["pointerdown", "wheel", "keydown", "touchstart", "scroll"] as const;
+    for (const event of events) {
+      window.addEventListener(event, finish, { passive: true, capture: true });
+    }
+    // Also release the overlay if a browser extension disables CSS animations.
+    const fallback = window.setTimeout(finish, 1600);
+    return () => {
+      window.clearTimeout(fallback);
+      for (const event of events) window.removeEventListener(event, finish, true);
+    };
+  }, [signal, eligible]);
+
+  if (!signal || !eligible) return null;
+
+  return (
+    <div
+      className="home-opening"
+      aria-hidden="true"
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget) setSignal(null);
+      }}
+    >
+      <div className="opening-negative" />
+      <div className="opening-band">
+        <div className="opening-scope">
+          <SignalWaveCanvas themeMode="dark" enabled />
+        </div>
+        <span>{signal.morse}</span>
+      </div>
+    </div>
+  );
+}
+
 export const PvHeroStage: React.FC<PvHeroStageProps> = ({
   sectionCount,
   publishedCount,
@@ -80,7 +129,7 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
   workCount,
   linkCount,
 }) => {
-  const { themeMode, fxEnabled, canWrite } = useBlog();
+  const { fxEnabled, canWrite } = useBlog();
   const reducedMotion = useReducedMotion();
   const [morseIdx, setMorseIdx] = useState(0);
   const [decoded, setDecoded] = useState(false);
@@ -110,88 +159,50 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
   };
 
   return (
-    <section className="relative overflow-hidden border border-[var(--z-border)] bg-[var(--z-bg)]">
-      {/* Top architectural coordinate bar */}
-      <div className="font-zato-mono flex flex-wrap items-center justify-between gap-2 border-b border-[var(--z-border-dim)] bg-[var(--z-surface)] px-4 py-2 text-[10px] tracking-[0.16em] text-[var(--z-ink-dim)]">
-        <span>{SITE_CONFIG.tagline}</span>
-        <span className="text-[var(--z-red)]">
-          SECTORS: {String(sectionCount).padStart(2, "0")} // ENTRIES:{" "}
-          {String(publishedCount).padStart(2, "0")}
-          {canWrite && draftCount > 0 ? ` (+${draftCount})` : ""} // WORKS:{" "}
-          {String(workCount).padStart(2, "0")} // LINKS:{" "}
-          {String(linkCount).padStart(2, "0")}
-        </span>
-      </div>
-
-      {/* Main Post-Soviet Winter Panelka Cinema Stage */}
-      <div className="doomer-concrete-grid relative overflow-hidden px-6 py-10 sm:px-9 sm:py-12">
-        <PanelkaSkyline themeMode={themeMode} fxEnabled={fxEnabled} />
-        <SignalWaveCanvas themeMode={themeMode} enabled={fxEnabled} />
-        <SnowDustCanvas
-          themeMode={themeMode}
-          enabled={fxEnabled}
-          density={32}
+    <section className="masthead">
+      <div className="cinema-frame">
+        <img
+          className="cinema-still"
+          src="./art/blok-04.svg"
+          alt=""
+          fetchPriority="high"
         />
-
-        {/* Subtle solid-edge contrast mask behind typography (no blur) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              themeMode === "light"
-                ? "linear-gradient(90deg, rgba(239,237,231,0.9) 0%, rgba(239,237,231,0.68) 52%, rgba(239,237,231,0.12) 100%)"
-                : "linear-gradient(90deg, rgba(9,11,13,0.9) 0%, rgba(9,11,13,0.68) 52%, rgba(9,11,13,0.14) 100%)",
-          }}
-        />
-
-        <div className="relative z-10 max-w-2xl">
-          <div className="font-zato-mono mb-3 flex flex-wrap items-center gap-3 text-[11px] tracking-[0.2em] text-[var(--z-gold)]">
-            <span>// BLOK-04 · {SITE_CONFIG.author}</span>
-            <span className="text-[var(--z-ink-muted)]">TEMP -04°C · OVERCAST</span>
+        <SnowDustCanvas themeMode="dark" enabled={fxEnabled} density={38} />
+        <div className="frame-copy">
+          <div className="frame-index">
+            <span className="record-mark" aria-hidden="true" />
+            BLOK–04 <span>/</span> NIGHT ARCHIVE
           </div>
-
-          <h1 className="zato-wordmark zato-chroma m-0 text-3xl text-[var(--z-ink-strong)] sm:text-4xl lg:text-[2.75rem]">
-            {SITE_CONFIG.homeTitle}
-          </h1>
-
-          <p className="font-zato-body mt-4 mb-0 text-base leading-relaxed text-[var(--z-ink-body)]">
-            {SITE_CONFIG.homeDescription}
-          </p>
-
-          <div className="mt-6 flex flex-wrap gap-2.5">
-            <Link to="/works" className="zato-btn">
-              作品集 / WORKS ({workCount})
-            </Link>
-            <Link to="/links" className="zato-btn">
-              友链 / LINKS ({linkCount})
-            </Link>
+          <ArchiveTitle />
+          <p>{SITE_CONFIG.homeDescription}</p>
+          <div className="frame-links">
+            <Link to="/works">作品集 <span>WORKS / {workCount}</span></Link>
+            <Link to="/links">友链 <span>LINKS / {linkCount}</span></Link>
             {canWrite && (
               <>
-                <Link to="/admin/editor" className="zato-btn zato-btn-gold">
-                  + 新建文章
-                </Link>
-                <Link to="/admin/works/editor" className="zato-btn">
-                  + 新建作品
-                </Link>
+                <Link to="/admin/editor">+ 新建文章</Link>
+                <Link to="/admin/works/editor">+ 新建作品</Link>
               </>
             )}
           </div>
         </div>
+        <div className="frame-counter" title={SITE_CONFIG.tagline}>
+          {String(sectionCount).padStart(2, "0")} SECTORS　/　{String(publishedCount).padStart(2, "0")} ENTRIES
+          {canWrite && draftCount > 0 ? ` (+${draftCount})` : ""}
+        </div>
       </div>
 
-      {/* Bottom multilingual Morse code transmission strip (fixed single-line row to prevent mobile layout shift) */}
       <div
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        className="font-zato-mono flex flex-col gap-1.5 border-t border-[var(--z-border-dim)] bg-[var(--z-surface)] px-4 py-1.5 text-[10px] tracking-[0.14em] text-[var(--z-ink-muted)] sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+        className="radio-strip"
       >
-        <div className="flex h-5 min-w-0 flex-1 flex-nowrap items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           <button
             type="button"
             onClick={handleNextLanguage}
             title="切换语言"
-            className="shrink-0 cursor-pointer border border-[var(--z-border-dim)] bg-[var(--z-bg)] px-1.5 py-0.5 text-[9px] text-[var(--z-gold)] hover:border-[var(--z-gold)]"
+            className="radio-lang"
           >
             {currentMorse.lang} {morseIdx + 1}/{LOVE_MORSE_LIST.length} ↻
           </button>
@@ -203,15 +214,18 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
               type="button"
               onClick={() => setDecoded((v) => !v)}
               title="点击解码 / 还原摩斯电码（窄屏可左右滑动查看完整电码）"
-              className="block cursor-pointer border-0 bg-transparent p-0 text-left font-inherit whitespace-nowrap tracking-[0.06em] text-[var(--z-ink-dim)] hover:text-[var(--z-gold)] sm:tracking-[0.14em]"
+              className="radio-signal"
             >
               {decoded ? currentMorse.decoded : currentMorse.morse}
             </button>
           </div>
         </div>
-        <span className="h-4 shrink-0 whitespace-nowrap leading-4">
-          FREQ 104.2 // {SITE_CONFIG.copyrightYear} // SIGNAL_OK
-        </span>
+        <div className="radio-tuner">
+          <div className="radio-scope">
+            <SignalWaveCanvas themeMode="dark" enabled={fxEnabled} />
+          </div>
+          <span>FM　104.2 MHz</span>
+        </div>
       </div>
     </section>
   );

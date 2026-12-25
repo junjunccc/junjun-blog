@@ -112,8 +112,7 @@ export const HomePage: React.FC = () => {
   const homeWorks = visibleWorks.slice(0, 4);
 
   return (
-    <div className="space-y-10">
-      {/* Z.A.T.O. PV Cinema Masthead + 3-Panel Stippled Triptych */}
+    <div className="archive-home">
       <PvHeroStage
         sectionCount={sections.length}
         publishedCount={publishedCount}
@@ -124,12 +123,12 @@ export const HomePage: React.FC = () => {
 
       {/* 01 // Sector Matrix */}
       <section>
-        <div className="font-zato-mono mb-3 flex items-center justify-between border-b border-[var(--z-border-dim)] pb-2 text-xs tracking-[0.14em] text-[var(--z-ink-dim)]">
-          <span>01 // SECTORS INDEX · 栏目索引</span>
-          <span>TOTAL {sections.length}</span>
+        <div className="roll-heading">
+          <h2><i>01</i> 栏目索引 <span>SECTORS</span></h2>
+          <span>TOTAL {String(sections.length).padStart(2, "0")}</span>
         </div>
 
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="sector-index">
           {sections.map((sec) => {
             const count = visiblePosts.filter(
               (p) => p.sectionId === sec.id && !p.draft
@@ -141,21 +140,17 @@ export const HomePage: React.FC = () => {
               <Link
                 key={sec.id}
                 to={`/s/${encodeURIComponent(sec.slug)}`}
-                className="doomer-corner-box zato-card-snap group block border border-[var(--z-border-dim)] bg-[var(--z-bg)] p-4 no-underline hover:border-[var(--z-gold)] hover:bg-[var(--z-surface-hover)]"
+                className="sector-choice"
               >
-                <div className="font-zato-mono flex items-center justify-between text-[11px] text-[var(--z-ink-muted)]">
-                  <span className="text-[var(--z-gold)]">SECTOR {sec.code}</span>
-                  <span>
-                    [{count}
-                    {canWrite && secDrafts > 0 ? `+${secDrafts}` : ""}]
+                <div className="sector-label">
+                  <span>{sec.code}</span>
+                  <strong>{sec.name}</strong>
+                  <span className="sector-count">
+                    [ {String(count).padStart(2, "0")}
+                    {canWrite && secDrafts > 0 ? `+${secDrafts}` : ""} ]
                   </span>
                 </div>
-                <div className="font-zato-body mt-1.5 text-lg font-bold text-[var(--z-ink-strong)] group-hover:text-[var(--z-gold)]">
-                  {sec.name}
-                </div>
-                <div className="font-zato-body mt-1 line-clamp-2 text-xs text-[var(--z-ink-dim)]">
-                  {sec.description || "暂无栏目说明"}
-                </div>
+                <div className="sector-description">{sec.description || "暂无栏目说明"}</div>
               </Link>
             );
           })}
@@ -164,8 +159,8 @@ export const HomePage: React.FC = () => {
 
       {/* 02 // Portfolio Works Showcase */}
       <section>
-        <div className="font-zato-mono mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--z-border-dim)] pb-2 text-xs tracking-[0.14em] text-[var(--z-ink-dim)]">
-          <span>02 // PORTFOLIO · 作品集</span>
+        <div className="roll-heading">
+          <h2><i>02</i> 作品集 <span>PORTFOLIO</span></h2>
           <div className="flex items-center gap-3">
             {canWrite && (
               <Link
@@ -185,8 +180,8 @@ export const HomePage: React.FC = () => {
         </div>
 
         {homeWorks.length === 0 ? (
-          <div className="font-zato-mono border border-[var(--z-border-dim)] bg-[var(--z-surface)] px-6 py-8 text-center text-xs text-[var(--z-ink-muted)]">
-            // NO PORTFOLIO WORKS YET
+          <div className="portfolio-leader">
+            <span>NO PORTFOLIO WORKS YET</span>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -288,10 +283,9 @@ export const HomePage: React.FC = () => {
 
       {/* 03 // Entries Feed */}
       <section>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--z-border-dim)] pb-2">
-          <span className="font-zato-mono text-xs tracking-[0.14em] text-[var(--z-ink-dim)]">
-            03 // TRANSMISSION LOG · 全部文章
-          </span>
+        <div className="roll-heading">
+          <h2><i>03</i> 全部文章 <span>TRANSMISSION LOG</span></h2>
+          {!canWrite && <span>{String(filteredPosts.length).padStart(2, "0")} ENTRIES</span>}
 
           {canWrite && (
             <div className="font-zato-mono flex border border-[var(--z-border-mid)] text-[11px]">
@@ -323,7 +317,7 @@ export const HomePage: React.FC = () => {
 
         {/* Tag Filter Strip */}
         {allTags.length > 0 && (
-          <div className="font-zato-mono mb-4 flex flex-wrap items-center gap-1.5 text-[11px]">
+          <div className="archive-tags">
             <button
               type="button"
               onClick={() => setSelectedTag(null)}
@@ -359,7 +353,7 @@ export const HomePage: React.FC = () => {
             // NO RECORDS FOUND
           </div>
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="archive-feed">
             {filteredPosts.map((post) => (
               <PostListRow
                 key={post.id}

@@ -10,8 +10,8 @@
 
 :root,
 html[data-theme="dark"] {
-  --z-bg: #090b0d;
-  --z-surface: #101317;
+  --z-bg: #08090c;
+  --z-surface: #101217;
   --z-surface-2: #171b21;
   --z-surface-3: #1f242c;
   --z-surface-hover: #131922;
@@ -20,14 +20,14 @@ html[data-theme="dark"] {
 
   --z-border: #d7dce2;
   --z-border-mid: #4a525d;
-  --z-border-dim: #222830;
+  --z-border-dim: #2b3036;
   --z-border-subtle: #1a2027;
 
-  --z-ink-strong: #f2f4f7;
+  --z-ink-strong: #f1f0eb;
   --z-ink: #dfe3e8;
-  --z-ink-body: #b4bcc6;
-  --z-ink-dim: #8b949e;
-  --z-ink-muted: #5d6670;
+  --z-ink-body: #c4c8cd;
+  --z-ink-dim: #a8b0b9;
+  --z-ink-muted: #858c94;
   --z-ink-on-strong: #090b0d;
 
   /* Post-Soviet Doomer accents: Sodium-vapor lamp amber, winter overcast blue, enamel rust red */
@@ -50,7 +50,7 @@ html[data-theme="dark"] {
   --z-quote-ink: #c2ccd6;
   --z-inline-code-bg: #161b21;
   --z-inline-code-border: #2b333d;
-  --z-fx-line: rgba(255, 255, 255, 0.018);
+  --z-fx-line: rgba(255, 255, 255, 0.009);
   --z-scroll-track: #0c0f13;
   --z-scroll-thumb: #39414a;
 
@@ -76,7 +76,7 @@ html[data-theme="light"] {
   --z-ink: #202428;
   --z-ink-body: #3d4247;
   --z-ink-dim: #5c6166;
-  --z-ink-muted: #7c8085;
+  --z-ink-muted: #656661;
   --z-ink-on-strong: #efede7;
 
   /* Archival samizdat paper + oxidized brass + slate blue + stamp crimson */
@@ -99,7 +99,7 @@ html[data-theme="light"] {
   --z-quote-ink: #263340;
   --z-inline-code-bg: #e1ddd3;
   --z-inline-code-border: #c3bfb3;
-  --z-fx-line: rgba(0, 0, 0, 0.022);
+  --z-fx-line: rgba(0, 0, 0, 0.009);
   --z-scroll-track: #e6e3db;
   --z-scroll-thumb: #9fa2a6;
 }
@@ -145,8 +145,8 @@ body {
     radial-gradient(circle at 18px 162px, rgba(0, 0, 0, 0.36) 1.4px, transparent 1.7px),
     radial-gradient(circle at 162px 162px, rgba(0, 0, 0, 0.36) 1.4px, transparent 1.7px),
     /* Precast concrete slab joints (180x180 architectural panels) */
-    linear-gradient(to right, rgba(255, 255, 255, 0.026) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.014) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.014) 1px, transparent 1px),
     /* Subtle damp mineral mottling across wall */
     radial-gradient(ellipse 680px 420px at 18% 22%, rgba(149, 181, 212, 0.032), transparent 72%),
     radial-gradient(ellipse 560px 380px at 84% 74%, rgba(217, 167, 92, 0.024), transparent 70%);
@@ -168,8 +168,8 @@ html[data-theme="light"] .doomer-concrete-wall {
     radial-gradient(circle at 162px 18px, rgba(24, 26, 30, 0.14) 1.4px, transparent 1.7px),
     radial-gradient(circle at 18px 162px, rgba(24, 26, 30, 0.14) 1.4px, transparent 1.7px),
     radial-gradient(circle at 162px 162px, rgba(24, 26, 30, 0.14) 1.4px, transparent 1.7px),
-    linear-gradient(to right, rgba(24, 26, 30, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(24, 26, 30, 0.045) 1px, transparent 1px),
+    linear-gradient(to right, rgba(24, 26, 30, 0.023) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 26, 30, 0.023) 1px, transparent 1px),
     radial-gradient(ellipse 680px 420px at 18% 22%, rgba(58, 86, 114, 0.035), transparent 72%),
     radial-gradient(ellipse 560px 380px at 84% 74%, rgba(140, 99, 28, 0.03), transparent 70%);
 }
@@ -180,7 +180,7 @@ html[data-theme="light"] .doomer-concrete-wall {
   inset: 0;
   pointer-events: none;
   z-index: 38;
-  opacity: 0.075;
+  opacity: 0.04;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23c)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 180px 180px;

@@ -64,116 +64,58 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
   const pendingChanges = gitStatus?.changedFiles.length ?? 0;
 
   return (
-    <aside className="relative flex h-full w-[264px] shrink-0 flex-col overflow-hidden border-r border-[var(--z-border)] bg-[var(--z-bg)] text-[var(--z-ink)]">
+    <aside className="archive-rail" data-writable={canWrite || undefined}>
       <DitherRailBg themeMode={themeMode} />
-      <SnowDustCanvas
-        themeMode={themeMode}
-        enabled={fxEnabled}
-        density={14}
-        className="opacity-65"
-      />
+      <SnowDustCanvas themeMode={themeMode} enabled={fxEnabled} density={10} className="opacity-35" />
 
       {/* Top Stamp Identity with Favicon Portrait */}
-      <div className="relative z-10 border-b border-[var(--z-border-dim)] px-5 pt-6 pb-5">
-        <Link
-          to="/"
-          onClick={onNavigate}
-          className="flex items-center gap-3.5 text-[var(--z-ink-strong)] no-underline hover:text-[var(--z-gold)]"
-        >
-          <img
-            src="./favicon.jpg"
-            alt={SITE_CONFIG.author}
-            className="h-11 w-11 shrink-0 border border-[var(--z-border-mid)] object-cover"
-          />
-          <div className="min-w-0">
-            <div className="zato-wordmark zato-chroma text-xl">
-              {SITE_CONFIG.title}
-            </div>
-            <div className="font-zato-mono mt-1.5 truncate text-[10px] tracking-[0.16em] text-[var(--z-ink-dim)]">
-              // ARCHIVE
-            </div>
+      <div className="rail-identity">
+        <Link to="/" onClick={onNavigate}>
+          <img src="./favicon.jpg" alt="" width="49" height="49" />
+          <div>
+            <div className="rail-title">{SITE_CONFIG.title}</div>
+            <span>PERSONAL ARCHIVE</span>
           </div>
         </Link>
-        <div className="font-zato-mono mt-3.5 flex items-center justify-between text-[10px] tracking-[0.14em] text-[var(--z-ink-muted)]">
-          <span>BLOK-04 // NIGHT</span>
-          <span className="doomer-rec-pulse text-[var(--z-red)]">REC ●</span>
+        <div className="rail-stamp">
+          <span>BLOK–04　//　{SITE_CONFIG.copyrightYear}</span>
+          <span className="doomer-rec-pulse">● REC</span>
         </div>
       </div>
 
-      {/* Main Menu Style Frameless Navigation */}
-      <nav className="relative z-10 flex-1 overflow-y-auto px-5 py-5">
-        <div className="mb-5 flex flex-col gap-1">
-          <Link
-            to="/"
-            onClick={onNavigate}
-            className={`zato-menu-item font-zato-mono flex items-center justify-between border-l-2 py-1.5 pl-3 text-xs tracking-[0.14em] no-underline ${
-              isHome
-                ? "border-[var(--z-gold)] font-bold text-[var(--z-gold)]"
-                : "border-transparent text-[var(--z-ink)] hover:border-[var(--z-border)] hover:text-[var(--z-ink-strong)]"
-            }`}
-          >
-            <span>00 // INDEX</span>
-            <span className="text-[11px] opacity-75">
-              [{visiblePosts.filter((p) => !p.draft).length}]
-            </span>
+      <nav aria-label="主菜单">
+        <div className="rail-menu">
+          <Link to="/" onClick={onNavigate} aria-current={isHome ? "page" : undefined}>
+            <span>首页 <small>INDEX</small></span>
+            <span>[{visiblePosts.filter((p) => !p.draft).length}]</span>
           </Link>
-
-          <Link
-            to="/works"
-            onClick={onNavigate}
-            className={`zato-menu-item font-zato-mono flex items-center justify-between border-l-2 py-1.5 pl-3 text-xs tracking-[0.14em] no-underline ${
-              isWorks
-                ? "border-[var(--z-gold)] font-bold text-[var(--z-gold)]"
-                : "border-transparent text-[var(--z-ink)] hover:border-[var(--z-border)] hover:text-[var(--z-ink-strong)]"
-            }`}
-          >
-            <span>WORKS // 作品集</span>
-            <span className="text-[11px] opacity-75">
+          <Link to="/works" onClick={onNavigate} aria-current={isWorks ? "page" : undefined}>
+            <span>作品集 <small>WORKS</small></span>
+            <span>
               [{pubWorksCount}
-              {canWrite && draftWorksCount > 0 ? (
-                <span className="text-[var(--z-red)]">+{draftWorksCount}</span>
-              ) : null}
-              ]
+              {canWrite && draftWorksCount > 0 && <b>+{draftWorksCount}</b>}]
             </span>
           </Link>
-
-          <Link
-            to="/links"
-            onClick={onNavigate}
-            className={`zato-menu-item font-zato-mono flex items-center justify-between border-l-2 py-1.5 pl-3 text-xs tracking-[0.14em] no-underline ${
-              isLinks
-                ? "border-[var(--z-gold)] font-bold text-[var(--z-gold)]"
-                : "border-transparent text-[var(--z-ink)] hover:border-[var(--z-border)] hover:text-[var(--z-ink-strong)]"
-            }`}
-          >
-            <span>LINKS // 友链</span>
-            <span className="text-[11px] opacity-75">[{links.length}]</span>
+          <Link to="/links" onClick={onNavigate} aria-current={isLinks ? "page" : undefined}>
+            <span>友链 <small>LINKS</small></span>
+            <span>[{links.length}]</span>
           </Link>
-
-          <button
-            type="button"
-            onClick={() => {
-              onNavigate?.();
-              setSearchOpen(true);
-            }}
-            className="zato-menu-item font-zato-mono flex w-full cursor-pointer items-center justify-between border-0 border-l-2 border-transparent bg-transparent py-1.5 pl-3 text-left text-xs tracking-[0.14em] text-[var(--z-ink-dim)] hover:border-[var(--z-ice)] hover:text-[var(--z-ink-strong)]"
-          >
-            <span>SEARCH // 检索</span>
-            <span className="text-[10px] text-[var(--z-ink-muted)]">Ctrl+K</span>
+          <button type="button" onClick={() => {
+            onNavigate?.();
+            setSearchOpen(true);
+          }}>
+            <span>检索 <small>SEARCH</small></span>
+            <span>Ctrl+K</span>
           </button>
         </div>
 
         {/* Dynamic Blog Sections */}
-        <div className="mb-2 flex items-center justify-between border-b border-[var(--z-border-dim)] pb-1.5 pl-3">
-          <span className="font-zato-mono text-[10px] tracking-[0.18em] text-[var(--z-ink-muted)]">
-            SECTORS // 栏目
-          </span>
-          <span className="font-zato-mono text-[10px] text-[var(--z-ink-muted)]">
-            {String(sections.length).padStart(2, "0")}
-          </span>
+        <div className="rail-label">
+          <span>栏目　/　SECTORS</span>
+          <span>{String(sections.length).padStart(2, "0")}</span>
         </div>
 
-        <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+        <ul className="rail-sections">
           {sections.map((sec) => {
             const targetPath = `/s/${encodeURIComponent(sec.slug)}`;
             const active = location.pathname === targetPath;
@@ -185,32 +127,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
                 <Link
                   to={targetPath}
                   onClick={onNavigate}
-                  className={`zato-menu-item group flex items-center justify-between border-l-2 py-2 pl-3 pr-1 no-underline ${
-                    active
-                      ? "border-[var(--z-gold)] text-[var(--z-gold)]"
-                      : "border-transparent text-[var(--z-ink)] hover:border-[var(--z-ice-bright)] hover:text-[var(--z-ink-strong)]"
-                  }`}
+                  aria-current={active ? "page" : undefined}
                 >
-                  <span className="flex items-center gap-2.5 truncate">
-                    <span
-                      className={`font-zato-mono text-[11px] ${
-                        active
-                          ? "font-bold text-[var(--z-gold)]"
-                          : "text-[var(--z-ink-muted)] group-hover:text-[var(--z-ice-bright)]"
-                      }`}
-                    >
-                      {active ? ">" : sec.code}
-                    </span>
-                    <span className="font-zato-body truncate text-[15px] tracking-wider">
-                      {sec.name}
-                    </span>
-                  </span>
-                  <span className="font-zato-mono ml-2 shrink-0 text-[11px] text-[var(--z-ink-muted)]">
+                  <span>{sec.code}</span>
+                  <span className="truncate">{sec.name}</span>
+                  <span>
                     [{pubCount}
-                    {canWrite && draftCount > 0 ? (
-                      <span className="text-[var(--z-red)]">+{draftCount}</span>
-                    ) : null}
-                    ]
+                    {canWrite && draftCount > 0 && <b>+{draftCount}</b>}]
                   </span>
                 </Link>
               </li>
@@ -220,7 +143,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
 
         {/* Owner Management Controls */}
         {canWrite && (
-          <div className="mt-6 border-t border-[var(--z-border-dim)] pt-4">
+          <div className="rail-owner mt-6 border-t border-[var(--z-border-dim)] pt-4">
             <div className="font-zato-mono mb-2 flex items-center justify-between pl-1 text-[10px] tracking-[0.16em] text-[var(--z-gold)]">
               <span>{onlineSession ? "ONLINE_CMS // 云端编辑" : "LOCAL_CMS // 本地写作"}</span>
               <span>RW</span>
@@ -288,7 +211,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
       </nav>
 
       {/* Bottom Preferences & Password Login Entry */}
-      <div className="relative z-10 border-t border-[var(--z-border-dim)] bg-[var(--z-bg)] px-4 py-3.5">
+      <div className="rail-prefs">
         {/* Theme Switcher */}
         <div className="mb-2.5">
           <div className="font-zato-mono mb-1 flex items-center justify-between text-[10px] tracking-[0.12em] text-[var(--z-ink-dim)]">
@@ -303,6 +226,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
               return (
                 <button
                   key={opt.id}
+                  aria-pressed={selected}
                   type="button"
                   onClick={() => setThemeMode(opt.id)}
                   className={`font-zato-mono cursor-pointer py-1 text-[11px] ${
@@ -334,6 +258,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
               return (
                 <button
                   key={opt.id}
+                  aria-pressed={selected}
                   type="button"
                   onClick={() => setFontMode(opt.id)}
                   className={`font-zato-mono cursor-pointer py-1 text-[11px] ${

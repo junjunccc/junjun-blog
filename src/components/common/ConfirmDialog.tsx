@@ -50,7 +50,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ backgroundColor: "var(--z-scrim)" }}
     >
-      <div className="zato-frame w-full max-w-lg bg-[var(--z-bg)]">
+      <div className="zato-frame zato-modal-snap w-full max-w-lg bg-[var(--z-bg)]">
         {/* Top Warning Header Strip */}
         <div
           className={`font-zato-mono flex items-center justify-between border-b px-4 py-2 text-xs font-bold tracking-[0.12em] ${

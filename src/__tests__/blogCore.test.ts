@@ -8,8 +8,10 @@ import {
   SectionNotEmptyError,
 } from "../utils/sectionGuard";
 import { parseMarkdownPost, serializeMarkdownPost } from "../utils/frontmatter";
+import { parseMarkdownWork, serializeMarkdownWork } from "../utils/workFrontmatter";
+import { decryptAuthVault, encryptAuthVault } from "../utils/cryptoVault";
 import { extractTocHeadings } from "../utils/toc";
-import type { Post, Section } from "../types/blog";
+import type { Post, Section, Work } from "../types/blog";
 // @ts-expect-error ESM script module tested directly
 import { buildPublicManifest } from "../../scripts/build-manifest.mjs";
 
@@ -143,5 +145,94 @@ describe("buildPublicManifest", () => {
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
+  });
+
+  it("includes public works and excludes draft works in generated manifest", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "zato-works-test-"));
+    try {
+      const contentDir = path.join(tmp, "content");
+      const outDir = path.join(tmp, "out");
+      fs.mkdirSync(path.join(contentDir, "works"), { recursive: true });
+      fs.writeFileSync(
+        path.join(contentDir, "sections.json"),
+        JSON.stringify({ version: 1, sections: SAMPLE_SECTIONS }),
+        "utf8"
+      );
+      const pubWork: Work = {
+        id: "work_pub",
+        title: "渲染引擎",
+        slug: "render-engine",
+        summary: "C++20 与 Vulkan 渲染器",
+        githubUrl: "https://github.com/junjunccc/render-engine",
+        demoUrl: "",
+        coverImage: "",
+        techStack: ["C++", "Vulkan"],
+        status: "active",
+        featured: true,
+        draft: false,
+        createdAt: "2026-12-25T10:00:00Z",
+        updatedAt: "2026-12-25T10:00:00Z",
+        fileName: "work_pub.md",
+        content: "## 架构\n\n$$L_o = L_e + \\int f_r L_i$$\n",
+      };
+      const draftWork: Work = {
+        ...pubWork,
+        id: "work_draft",
+        title: "隐藏作品",
+        draft: true,
+        fileName: "work_draft.md",
+      };
+      fs.writeFileSync(
+        path.join(contentDir, "works", pubWork.fileName),
+        serializeMarkdownWork(pubWork),
+        "utf8"
+      );
+      fs.writeFileSync(
+        path.join(contentDir, "works", draftWork.fileName),
+        serializeMarkdownWork(draftWork),
+        "utf8"
+      );
+
+      const parsed = parseMarkdownWork(
+        serializeMarkdownWork(pubWork),
+        pubWork.fileName
+      );
+      expect(parsed.githubUrl).toBe(pubWork.githubUrl);
+      expect(parsed.techStack).toEqual(["C++", "Vulkan"]);
+      expect(parsed.featured).toBe(true);
+
+      const manifest = buildPublicManifest(contentDir, outDir);
+      expect(manifest.works).toHaveLength(1);
+      expect(manifest.works[0].id).toBe("work_pub");
+      expect(fs.existsSync(path.join(outDir, "works", "work_pub.md"))).toBe(true);
+      expect(fs.existsSync(path.join(outDir, "works", "work_draft.md"))).toBe(false);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("cryptoVault (PBKDF2 + AES-256-GCM password login)", () => {
+  it("encrypts and decrypts with correct password and rejects wrong password", async () => {
+    const vault = await encryptAuthVault({
+      password: "MyStrongPassword!2026",
+      token: "github_pat_test_secret_value",
+      owner: "junjunccc",
+      repo: "junjunccc.github.io",
+      branch: "main",
+      iterations: 10_000,
+    });
+
+    expect(JSON.stringify(vault)).not.toContain("github_pat_test_secret_value");
+    expect(JSON.stringify(vault)).not.toContain("MyStrongPassword!2026");
+
+    const unlocked = await decryptAuthVault(vault, "MyStrongPassword!2026");
+    expect(unlocked.token).toBe("github_pat_test_secret_value");
+    expect(unlocked.owner).toBe("junjunccc");
+    expect(unlocked.repo).toBe("junjunccc.github.io");
+
+    await expect(decryptAuthVault(vault, "WrongPassword")).rejects.toThrow(
+      "密码错误"
+    );
   });
 });

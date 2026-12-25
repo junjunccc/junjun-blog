@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "build:manifest": "node scripts/build-manifest.mjs",
-    "fonts:split": "node scripts/extract-and-split-fonts.mjs"
+    "fonts:split": "node scripts/extract-and-split-fonts.mjs",
+    "auth:setup": "node scripts/setup-password.mjs"
   },
   "dependencies": {
     "github-slugger": "^2.0.0",

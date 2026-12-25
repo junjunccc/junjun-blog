@@ -12,6 +12,7 @@ export const SectionManagerPage: React.FC = () => {
     canWrite,
     saveSections,
     pushToast,
+    setLoginModalOpen,
   } = useBlog();
 
   const [newName, setNewName] = useState("");
@@ -28,11 +29,18 @@ export const SectionManagerPage: React.FC = () => {
     return (
       <div className="zato-frame p-8">
         <div className="font-zato-mono text-xs text-[var(--z-red)]">
-          [ACCESS DENIED // 仅限本地站长操作]
+          [ACCESS DENIED // 仅限站长操作]
         </div>
         <h1 className="font-zato-body mt-2 text-2xl text-[var(--z-ink-strong)]">
-          当前为访客只读模式，请在本地运行博客后再管理栏目
+          当前为访客只读模式，请先输入站长密码登录
         </h1>
+        <button
+          type="button"
+          onClick={() => setLoginModalOpen(true)}
+          className="zato-btn zato-btn-gold mt-4"
+        >
+          密码登录 / LOGIN
+        </button>
       </div>
     );
   }

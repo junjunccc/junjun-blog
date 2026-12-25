@@ -7,8 +7,16 @@ import { PostListRow } from "../components/common/PostListRow";
 import { PvHeroStage } from "../components/pv/PvHeroStage";
 
 export const HomePage: React.FC = () => {
-  const { sections, visiblePosts, loading, error, canWrite, deletePost, refresh } =
-    useBlog();
+  const {
+    sections,
+    visiblePosts,
+    visibleWorks,
+    loading,
+    error,
+    canWrite,
+    deletePost,
+    refresh,
+  } = useBlog();
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [draftFilter, setDraftFilter] = useState<"all" | "published" | "draft">(
     "all"
@@ -86,6 +94,7 @@ export const HomePage: React.FC = () => {
         sectionCount={sections.length}
         publishedCount={publishedCount}
         draftCount={draftCount}
+        workCount={visibleWorks.filter((w) => !w.draft).length}
       />
 
       {/* Sector Matrix */}
@@ -107,7 +116,7 @@ export const HomePage: React.FC = () => {
               <Link
                 key={sec.id}
                 to={`/s/${encodeURIComponent(sec.slug)}`}
-                className="group block border border-[var(--z-border-dim)] bg-[var(--z-bg)] p-4 no-underline transition-colors duration-75 hover:border-[var(--z-gold)] hover:bg-[var(--z-surface-hover)]"
+                className="zato-card-snap group block border border-[var(--z-border-dim)] bg-[var(--z-bg)] p-4 no-underline transition-colors duration-75 hover:border-[var(--z-gold)] hover:bg-[var(--z-surface-hover)]"
               >
                 <div className="font-zato-mono flex items-center justify-between text-[11px] text-[var(--z-ink-muted)]">
                   <span className="text-[var(--z-gold)]">SECTOR {sec.code}</span>

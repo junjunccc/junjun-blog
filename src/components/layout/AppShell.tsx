@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { SITE_CONFIG } from "../../config/site.config";
 import { useBlog } from "../../context/BlogContext";
@@ -13,7 +13,16 @@ interface AppShellProps {
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { toasts, dismissToast, storageMode, canWrite } = useBlog();
+  const [shutterKey, setShutterKey] = useState(0);
+  const { toasts, dismissToast, storageMode, canWrite, themeBlinkNonce } =
+    useBlog();
+
+  useEffect(() => {
+    if (themeBlinkNonce === 0) return;
+    setShutterKey(themeBlinkNonce);
+    const t = window.setTimeout(() => setShutterKey(0), 170);
+    return () => window.clearTimeout(t);
+  }, [themeBlinkNonce]);
 
   return (
     <div className="flex min-h-screen bg-[var(--z-bg)] text-[var(--z-ink)]">
@@ -22,6 +31,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
       {/* mm_extra1.png style film-gate slip on route change */}
       <FilmSpliceTransition />
+
+      {/* Brief darkroom shutter blink on Dark/Light toggle */}
+      {shutterKey > 0 && (
+        <div key={shutterKey} className="zato-shutter-blink" aria-hidden="true" />
+      )}
 
       {/* Desktop Left Fixed Rail */}
       <div className="hidden lg:sticky lg:top-0 lg:block lg:h-screen">
@@ -60,7 +74,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           </span>
         </header>
 
-        {/* Main Content Viewport with subtle hard-cut route settle */}
+        {/* Main Content Viewport with 3-step hard-cut route settle */}
         <main className="relative mx-auto w-full max-w-[1160px] flex-1 px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
           <div key={location.pathname} className="zato-page-cut">
             {children}
@@ -74,7 +88,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               {SITE_CONFIG.author} // {SITE_CONFIG.copyrightYear}
             </span>
             <span>
-              MODE: {storageMode.toUpperCase()} ({canWrite ? "LOCAL_WRITE" : "PUBLIC_READ"})
+              MODE: {storageMode.toUpperCase()} ({canWrite ? "OWNER_WRITE" : "PUBLIC_READ"})
             </span>
           </div>
         </footer>
@@ -89,7 +103,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           {toasts.map((t) => (
             <div
               key={t.id}
-              className={`font-zato-mono flex items-start justify-between gap-3 border bg-[var(--z-bg)] px-3.5 py-2.5 text-xs ${
+              className={`font-zato-mono zato-modal-snap flex items-start justify-between gap-3 border bg-[var(--z-bg)] px-3.5 py-2.5 text-xs ${
                 t.tone === "error"
                   ? "border-[var(--z-red)] text-[var(--z-red-text)]"
                   : t.tone === "success"

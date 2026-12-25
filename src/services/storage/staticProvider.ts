@@ -1,5 +1,13 @@
-import type { BlogState, Post, PublicManifest, Section, UploadedAsset } from "../../types/blog";
+import type {
+  BlogState,
+  Post,
+  PublicManifest,
+  Section,
+  UploadedAsset,
+  Work,
+} from "../../types/blog";
 import { parseMarkdownPost } from "../../utils/frontmatter";
+import { parseMarkdownWork } from "../../utils/workFrontmatter";
 import type { BlogStorageProvider } from "./types";
 
 export class StaticReadProvider implements BlogStorageProvider {
@@ -33,23 +41,51 @@ export class StaticReadProvider implements BlogStorageProvider {
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
 
-    return { sections, posts };
+    const works = await Promise.all(
+      (manifest.works || [])
+        .filter((meta) => !meta.draft)
+        .map(async (meta) => {
+          const res = await fetch(
+            `./generated/works/${encodeURIComponent(meta.fileName)}`
+          );
+          if (!res.ok) {
+            return { ...meta, content: "" } as Work;
+          }
+          const raw = await res.text();
+          return parseMarkdownWork(raw, meta.fileName);
+        })
+    );
+
+    works.sort((a, b) => {
+      if (a.featured !== b.featured) return a.featured ? -1 : 1;
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+
+    return { sections, posts, works };
   }
 
   async saveSections(_previous: Section[], _next: Section[]): Promise<Section[]> {
-    throw new Error("只读模式下无法修改栏目，请先以站长身份登录。");
+    throw new Error("只读模式下无法修改栏目，请先登录。");
   }
 
   async savePost(_post: Post): Promise<Post> {
-    throw new Error("只读模式下无法发布或编辑文章，请先以站长身份登录。");
+    throw new Error("只读模式下无法发布或编辑文章，请先登录。");
   }
 
   async deletePost(_post: Post): Promise<void> {
-    throw new Error("只读模式下无法删除文章，请先以站长身份登录。");
+    throw new Error("只读模式下无法删除文章，请先登录。");
+  }
+
+  async saveWork(_work: Work): Promise<Work> {
+    throw new Error("只读模式下无法发布或编辑作品，请先登录。");
+  }
+
+  async deleteWork(_work: Work): Promise<void> {
+    throw new Error("只读模式下无法删除作品，请先登录。");
   }
 
   async uploadAsset(_filename: string, _base64: string): Promise<UploadedAsset> {
-    throw new Error("只读模式下无法上传图片，请先以站长身份登录。");
+    throw new Error("只读模式下无法上传图片，请先登录。");
   }
 
   resolveAssetUrl(src: string): string {

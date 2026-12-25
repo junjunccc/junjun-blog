@@ -4,8 +4,9 @@ import path from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
 import { parseMarkdownPost, serializeMarkdownPost } from "./src/utils/frontmatter";
+import { parseMarkdownWork, serializeMarkdownWork } from "./src/utils/workFrontmatter";
 import { assertSectionUpdateSafe } from "./src/utils/sectionGuard";
-import type { Post, Section, SectionsFile } from "./src/types/blog";
+import type { AuthVaultFile, Post, Section, SectionsFile, Work } from "./src/types/blog";
 
 const MIME_MAP: Record<string, string> = {
   ".png": "image/png",
@@ -93,10 +94,12 @@ export function localCmsPlugin(): Plugin {
       const contentDir = path.join(rootDir, "content");
       const sectionsPath = path.join(contentDir, "sections.json");
       const postsDir = path.join(contentDir, "posts");
+      const worksDir = path.join(contentDir, "works");
       const assetsDir = path.join(contentDir, "assets");
 
       const ensureDirs = () => {
         fs.mkdirSync(postsDir, { recursive: true });
+        fs.mkdirSync(worksDir, { recursive: true });
         fs.mkdirSync(assetsDir, { recursive: true });
       };
 
@@ -122,6 +125,22 @@ export function localCmsPlugin(): Plugin {
         return posts;
       };
 
+      const readAllWorks = (): Work[] => {
+        ensureDirs();
+        const files = fs
+          .readdirSync(worksDir)
+          .filter((f) => f.toLowerCase().endsWith(".md"));
+        const works = files.map((fileName) => {
+          const raw = fs.readFileSync(path.join(worksDir, fileName), "utf8");
+          return parseMarkdownWork(raw, fileName);
+        });
+        works.sort((a, b) => {
+          if (a.featured !== b.featured) return a.featured ? -1 : 1;
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        });
+        return works;
+      };
+
       server.middlewares.use(async (req, res, next) => {
         const url = req.url || "";
         if (!url.startsWith("/__local_cms")) {
@@ -138,12 +157,36 @@ export function localCmsPlugin(): Plugin {
             sendJson(res, 200, {
               sections: readSections(),
               posts: readAllPosts(),
+              works: readAllWorks(),
             });
             return;
           }
 
           if (method === "GET" && pathname === "/__local_cms/git-status") {
             sendJson(res, 200, inspectGitStatus(rootDir));
+            return;
+          }
+
+          if (method === "POST" && pathname === "/__local_cms/git-pull") {
+            const status = inspectGitStatus(rootDir);
+            if (!status.isRepo) {
+              sendJson(res, 400, { error: "当前目录尚未初始化 Git 仓库。" });
+              return;
+            }
+            if (!status.remoteUrl) {
+              sendJson(res, 400, {
+                error: "尚未关联 GitHub 远程仓库 (origin)，无法拉取。",
+              });
+              return;
+            }
+            const branch = status.branch || "main";
+            const output = runGit(rootDir, ["pull", "--rebase", "origin", branch]);
+            sendJson(res, 200, {
+              ok: true,
+              branch,
+              output: output || "Already up to date.",
+              status: inspectGitStatus(rootDir),
+            });
             return;
           }
 
@@ -189,6 +232,19 @@ export function localCmsPlugin(): Plugin {
             return;
           }
 
+          if (method === "POST" && pathname === "/__local_cms/auth-vault") {
+            const vault = await readJsonBody<AuthVaultFile>(req);
+            if (!vault || vault.version !== 1 || !vault.ciphertext) {
+              sendJson(res, 400, { error: "加密金库格式无效" });
+              return;
+            }
+            const dest = path.join(rootDir, "public", "auth-vault.json");
+            fs.mkdirSync(path.dirname(dest), { recursive: true });
+            fs.writeFileSync(dest, JSON.stringify(vault, null, 2) + "\n", "utf8");
+            sendJson(res, 200, { ok: true, path: "public/auth-vault.json" });
+            return;
+          }
+
           if (method === "PUT" && pathname === "/__local_cms/sections") {
             const body = await readJsonBody<{ sections: Section[] }>(req);
             const prevSections = readSections();
@@ -223,6 +279,30 @@ export function localCmsPlugin(): Plugin {
               decodeURIComponent(pathname.slice("/__local_cms/posts/".length))
             );
             const fullPath = path.join(postsDir, fileName);
+            if (fs.existsSync(fullPath)) {
+              fs.unlinkSync(fullPath);
+            }
+            sendJson(res, 200, { deleted: fileName });
+            return;
+          }
+
+          if (method === "PUT" && pathname === "/__local_cms/works") {
+            ensureDirs();
+            const work = await readJsonBody<Work>(req);
+            const safeFile = sanitizeFileSegment(work.fileName || `${work.id}.md`);
+            const fileName = safeFile.endsWith(".md") ? safeFile : `${safeFile}.md`;
+            const target: Work = { ...work, fileName };
+            const markdown = serializeMarkdownWork(target);
+            fs.writeFileSync(path.join(worksDir, fileName), markdown, "utf8");
+            sendJson(res, 200, { work: target });
+            return;
+          }
+
+          if (method === "DELETE" && pathname.startsWith("/__local_cms/works/")) {
+            const fileName = sanitizeFileSegment(
+              decodeURIComponent(pathname.slice("/__local_cms/works/".length))
+            );
+            const fullPath = path.join(worksDir, fileName);
             if (fs.existsSync(fullPath)) {
               fs.unlinkSync(fullPath);
             }

@@ -4,7 +4,8 @@ import { useBlog } from "../../context/BlogContext";
 import { formatDateShort } from "../common/PostListRow";
 
 export const SearchModal: React.FC = () => {
-  const { searchOpen, setSearchOpen, visiblePosts, sections } = useBlog();
+  const { searchOpen, setSearchOpen, visiblePosts, visibleWorks, sections } =
+    useBlog();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
   const navigate = useNavigate();
@@ -30,7 +31,19 @@ export const SearchModal: React.FC = () => {
     [sections]
   );
 
-  const results = useMemo(() => {
+  const matchedWorks = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return visibleWorks.slice(0, 3);
+    return visibleWorks.filter(
+      (w) =>
+        w.title.toLowerCase().includes(q) ||
+        w.summary.toLowerCase().includes(q) ||
+        w.content.toLowerCase().includes(q) ||
+        w.techStack.some((t) => t.toLowerCase().includes(q))
+    );
+  }, [query, visibleWorks]);
+
+  const matchedPosts = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return visiblePosts.slice(0, 8);
     return visiblePosts.filter((p) => {
@@ -47,6 +60,8 @@ export const SearchModal: React.FC = () => {
 
   if (!searchOpen) return null;
 
+  const hasAny = matchedWorks.length > 0 || matchedPosts.length > 0;
+
   return (
     <div
       role="dialog"
@@ -58,9 +73,9 @@ export const SearchModal: React.FC = () => {
         if (e.target === e.currentTarget) setSearchOpen(false);
       }}
     >
-      <div className="zato-frame flex max-h-[75vh] w-full max-w-2xl flex-col bg-[var(--z-bg)]">
+      <div className="zato-frame zato-modal-snap flex max-h-[75vh] w-full max-w-2xl flex-col bg-[var(--z-bg)]">
         <div className="font-zato-mono flex items-center justify-between border-b border-[var(--z-border-dim)] bg-[var(--z-surface)] px-4 py-2 text-xs text-[var(--z-ink-dim)]">
-          <span>ARCHIVE_SEARCH // 站内检索</span>
+          <span>ARCHIVE_SEARCH // 站内检索（文章 + 作品集）</span>
           <button
             type="button"
             onClick={() => setSearchOpen(false)}
@@ -76,19 +91,46 @@ export const SearchModal: React.FC = () => {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="输入标题、正文关键词、标签或栏目名..."
+            placeholder="输入文章标题、作品名、技术栈、标签或正文关键词..."
             className="zato-input"
           />
         </div>
 
         <div className="flex-1 overflow-y-auto">
-          {results.length === 0 ? (
+          {!hasAny ? (
             <div className="font-zato-mono px-6 py-10 text-center text-xs text-[var(--z-ink-muted)]">
               // NO MATCHING RECORDS FOUND
             </div>
           ) : (
             <ul className="m-0 list-none divide-y divide-[var(--z-border-dim)] p-0">
-              {results.map((post) => {
+              {matchedWorks.map((work) => (
+                <li key={work.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchOpen(false);
+                      navigate(`/works/${encodeURIComponent(work.id)}`);
+                    }}
+                    className="block w-full cursor-pointer border-0 bg-[var(--z-bg)] px-5 py-3.5 text-left hover:bg-[var(--z-surface-hover)]"
+                  >
+                    <div className="font-zato-mono flex items-center gap-2 text-[11px] text-[var(--z-ink-dim)]">
+                      <span className="text-[var(--z-gold)]">[WORKS // 作品]</span>
+                      <span>{formatDateShort(work.createdAt)}</span>
+                      {work.draft && (
+                        <span className="text-[var(--z-red)]">[DRAFT]</span>
+                      )}
+                    </div>
+                    <div className="font-zato-body mt-1 text-base font-bold text-[var(--z-ink-strong)]">
+                      {work.title}
+                    </div>
+                    <div className="font-zato-body mt-1 line-clamp-2 text-xs text-[var(--z-ink-dim)]">
+                      {work.summary}
+                    </div>
+                  </button>
+                </li>
+              ))}
+
+              {matchedPosts.map((post) => {
                 const sec = sectionMap.get(post.sectionId);
                 return (
                   <li key={post.id}>

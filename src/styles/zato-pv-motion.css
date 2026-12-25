@@ -1,11 +1,11 @@
 /* ==========================================================================
-   Z.A.T.O. // PV & GAME MOTION SYSTEM
-   Strictly discrete analog film cuts (steps), chromatic RGB misregistration,
-   double-exposure ghosting (mm_extra1/2), and PV triptych grain washes.
-   Zero rounded corners, zero glassmorphism, zero bubbly easing.
+   Z.A.T.O. // PV & GAME UI INTERACTION MOTION SYSTEM
+   Strictly discrete analog film cuts (steps), window gate snaps, chromatic
+   RGB misregistration, and double-exposure ghosting (mm_extra1/2).
+   Zero rounded corners, zero glassmorphism, zero bouncy easing.
    ========================================================================== */
 
-/* Chromatic aberration text split (PV 00:56 title & mm_extra2) */
+/* Chromatic aberration text split (PV 00:56 final title & mm_extra2) */
 .zato-chroma {
   text-shadow:
     -1.5px 0 0 rgba(70, 215, 255, 0.65),
@@ -53,7 +53,7 @@ html[data-fx="on"] .zato-chroma-jitter {
 /* mm_extra2.png inspired vertical double-exposure ghosting on menu hover */
 @keyframes zato-double-expose {
   0% {
-    opacity: 0.7;
+    opacity: 0.75;
     transform: translate3d(0, 5px, 0);
   }
   50% {
@@ -106,7 +106,7 @@ html[data-fx="on"] .zato-menu-ghost:hover::after {
   border-bottom: 1px solid #ececec;
   z-index: 60;
   pointer-events: none;
-  animation: zato-film-slip 240ms steps(6, end) forwards;
+  animation: zato-film-slip 220ms steps(6, end) forwards;
 }
 
 html[data-theme="light"] .zato-splice-bar {
@@ -115,11 +115,15 @@ html[data-theme="light"] .zato-splice-bar {
   border-bottom-color: #f3f1eb;
 }
 
-/* Subtle 1-frame hard-cut settle when content switches */
+/* Hard-cut page reveal on route navigation (2-frame vertical film settle + RGB snap) */
 @keyframes zato-hard-cut-in {
   0% {
     opacity: 0.35;
-    transform: translateY(4px);
+    transform: translateY(6px);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translateY(-2px);
   }
   100% {
     opacity: 1;
@@ -128,7 +132,67 @@ html[data-theme="light"] .zato-splice-bar {
 }
 
 html[data-fx="on"] .zato-page-cut {
-  animation: zato-hard-cut-in 150ms steps(2, end);
+  animation: zato-hard-cut-in 170ms steps(3, end);
+}
+
+/* Window / Modal opening animation: 3-step projector gate snap + double-exposure */
+@keyframes zato-modal-gate-open {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.12) translateY(-10px);
+    box-shadow: -4px 0 0 rgba(70, 215, 255, 0.7), 4px 0 0 rgba(235, 65, 85, 0.7);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scaleY(1.03) translateY(2px);
+    box-shadow: 2px 0 0 rgba(70, 215, 255, 0.5), -2px 0 0 rgba(235, 65, 85, 0.5);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1) translateY(0);
+    box-shadow: none;
+  }
+}
+
+html[data-fx="on"] .zato-modal-snap {
+  transform-origin: center top;
+  animation: zato-modal-gate-open 180ms steps(3, end);
+}
+
+/* Darkroom shutter blink when toggling Dark / Light theme */
+@keyframes zato-shutter-flash {
+  0% {
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.zato-shutter-blink {
+  position: fixed;
+  inset: 0;
+  background-color: #000000;
+  z-index: 80;
+  pointer-events: none;
+  animation: zato-shutter-flash 150ms steps(2, end) forwards;
+}
+
+/* Crisp hover snap on sector & portfolio cards */
+@keyframes zato-card-kick {
+  0% {
+    transform: translateX(-2px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+html[data-fx="on"] .zato-card-snap:hover {
+  animation: zato-card-kick 120ms steps(2, end);
 }
 
 /* PV 00:43 / 00:49 iconic 3-panel stippled chromatic wash */
@@ -147,7 +211,7 @@ html[data-fx="on"] .zato-page-cut {
   color: #180c1c;
 }
 
-/* Crisp SVG noise grain texture overlay (no blur) */
+/* Crisp stipple noise grain texture overlay (no blur) */
 @keyframes zato-grain-step {
   0% {
     transform: translate(0, 0);
@@ -172,42 +236,15 @@ html[data-fx="on"] .zato-grain-live {
   animation: zato-grain-step 260ms steps(2, end) infinite;
 }
 
-/* PV 00:47 / 00:50 warped magenta moire stripe pulse */
-@keyframes zato-moire-shift {
-  0% {
-    background-position: 0 0;
-  }
-  100% {
-    background-position: 0 24px;
-  }
-}
-
-.zato-moire-bands {
-  background-image: repeating-linear-gradient(
-    -14deg,
-    #7e2960 0px,
-    #7e2960 4px,
-    #080407 4px,
-    #080407 10px,
-    #521a3f 10px,
-    #521a3f 13px,
-    #000000 13px,
-    #000000 18px
-  );
-  background-size: 100% 48px;
-}
-
-html[data-fx="on"] .zato-moire-bands {
-  animation: zato-moire-shift 2.8s steps(8, end) infinite;
-}
-
 /* Respect OS reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
   .zato-chroma-jitter,
   .zato-splice-bar,
   .zato-page-cut,
-  .zato-grain-live,
-  .zato-moire-bands {
+  .zato-modal-snap,
+  .zato-shutter-blink,
+  .zato-card-snap,
+  .zato-grain-live {
     animation: none !important;
   }
 }

@@ -2,7 +2,9 @@ export type FontMode = "kinghwa" | "boya" | "sans";
 
 export type ThemeMode = "dark" | "light";
 
-export type StorageMode = "static" | "local";
+export type StorageMode = "static" | "local" | "github";
+
+export type WorkStatus = "active" | "shipped" | "archived";
 
 export interface Section {
   id: string;
@@ -35,15 +37,38 @@ export interface Post extends PostMeta {
   content: string;
 }
 
+export interface WorkMeta {
+  id: string;
+  title: string;
+  slug: string;
+  summary: string;
+  githubUrl: string;
+  demoUrl: string;
+  coverImage: string;
+  techStack: string[];
+  status: WorkStatus;
+  featured: boolean;
+  draft: boolean;
+  createdAt: string;
+  updatedAt: string;
+  fileName: string;
+}
+
+export interface Work extends WorkMeta {
+  content: string;
+}
+
 export interface BlogState {
   sections: Section[];
   posts: Post[];
+  works: Work[];
 }
 
 export interface PublicManifest {
   generatedAt: string;
   sections: Section[];
   posts: PostMeta[];
+  works: WorkMeta[];
 }
 
 export interface LocalDraft {
@@ -64,6 +89,28 @@ export interface LocalGitStatus {
   branch: string;
   remoteUrl: string;
   changedFiles: string[];
+}
+
+export interface GitHubSession {
+  owner: string;
+  repo: string;
+  branch: string;
+  token: string;
+  username: string;
+}
+
+export interface AuthVaultFile {
+  version: 1;
+  algorithm: "AES-256-GCM";
+  kdf: "PBKDF2-SHA256";
+  iterations: number;
+  salt: string;
+  iv: string;
+  ciphertext: string;
+  owner: string;
+  repo: string;
+  branch: string;
+  updatedAt: string;
 }
 
 export interface UploadedAsset {

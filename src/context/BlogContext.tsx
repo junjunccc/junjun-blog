@@ -9,6 +9,7 @@ import React, {
 import { SITE_CONFIG } from "../config/site.config";
 import type {
   FontMode,
+  GitHubSession,
   LocalDraft,
   LocalGitStatus,
   Post,
@@ -16,13 +17,19 @@ import type {
   StorageMode,
   ThemeMode,
   UploadedAsset,
+  Work,
 } from "../types/blog";
 import { StaticReadProvider } from "../services/storage/staticProvider";
 import {
   fetchLocalGitStatus,
   LocalDevProvider,
+  pullLocalGitChanges,
   pushLocalGitChanges,
 } from "../services/storage/localDevProvider";
+import {
+  GitHubApiProvider,
+  loginWithVaultPassword,
+} from "../services/storage/githubProvider";
 import type { BlogStorageProvider } from "../services/storage/types";
 import {
   deleteLocalDraft,
@@ -34,6 +41,7 @@ import { assertSectionUpdateSafe } from "../utils/sectionGuard";
 const FONT_STORAGE_KEY = "zato_blog_font_v1";
 const THEME_STORAGE_KEY = "zato_blog_theme_v1";
 const FX_STORAGE_KEY = "zato_blog_fx_v1";
+const ONLINE_SESSION_KEY = "zato_blog_online_session_v1";
 
 export interface ToastMessage {
   id: string;
@@ -45,6 +53,8 @@ interface BlogContextValue {
   sections: Section[];
   posts: Post[];
   visiblePosts: Post[];
+  works: Work[];
+  visibleWorks: Work[];
   loading: boolean;
   error: string | null;
   storageMode: StorageMode;
@@ -52,17 +62,20 @@ interface BlogContextValue {
   isDevEnv: boolean;
   visitorPreview: boolean;
   setVisitorPreview: (val: boolean) => void;
+  onlineSession: GitHubSession | null;
+  loginOnlineWithPassword: (password: string) => Promise<void>;
+  logoutOnline: () => void;
   gitStatus: LocalGitStatus | null;
   refreshGitStatus: () => Promise<void>;
   publishToGitHub: (commitMessage?: string) => Promise<void>;
+  pullFromGitHub: () => Promise<void>;
   fontMode: FontMode;
   setFontMode: (mode: FontMode) => void;
   themeMode: ThemeMode;
   setThemeMode: (mode: ThemeMode) => void;
+  themeBlinkNonce: number;
   fxEnabled: boolean;
   setFxEnabled: (val: boolean) => void;
-  introReplayNonce: number;
-  replayPvIntro: () => void;
   localDrafts: LocalDraft[];
   upsertLocalDraft: (draft: LocalDraft) => void;
   removeLocalDraft: (key: string) => void;
@@ -70,6 +83,8 @@ interface BlogContextValue {
   saveSections: (nextSections: Section[]) => Promise<void>;
   savePost: (post: Post) => Promise<Post>;
   deletePost: (post: Post) => Promise<void>;
+  saveWork: (work: Work) => Promise<Work>;
+  deleteWork: (work: Work) => Promise<void>;
   uploadAsset: (filename: string, base64: string) => Promise<UploadedAsset>;
   resolveAssetUrl: (src: string) => string;
   toasts: ToastMessage[];
@@ -79,6 +94,8 @@ interface BlogContextValue {
   setSearchOpen: (open: boolean) => void;
   publishModalOpen: boolean;
   setPublishModalOpen: (open: boolean) => void;
+  loginModalOpen: boolean;
+  setLoginModalOpen: (open: boolean) => void;
 }
 
 const BlogContext = createContext<BlogContextValue | null>(null);
@@ -114,25 +131,42 @@ function loadStoredFx(): boolean {
   return SITE_CONFIG.defaultFx;
 }
 
+function loadStoredOnlineSession(): GitHubSession | null {
+  try {
+    const raw = sessionStorage.getItem(ONLINE_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as GitHubSession;
+    if (parsed && parsed.owner && parsed.repo && parsed.token) return parsed;
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
 export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const isDevEnv = import.meta.env.DEV;
   const [visitorPreview, setVisitorPreview] = useState(false);
+  const [onlineSession, setOnlineSession] = useState<GitHubSession | null>(
+    loadStoredOnlineSession
+  );
   const [sections, setSections] = useState<Section[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
+  const [works, setWorks] = useState<Work[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [gitStatus, setGitStatus] = useState<LocalGitStatus | null>(null);
 
   const [fontMode, setFontModeState] = useState<FontMode>(loadStoredFont);
   const [themeMode, setThemeModeState] = useState<ThemeMode>(loadStoredTheme);
+  const [themeBlinkNonce, setThemeBlinkNonce] = useState(0);
   const [fxEnabled, setFxEnabledState] = useState<boolean>(loadStoredFx);
-  const [introReplayNonce, setIntroReplayNonce] = useState(0);
   const [localDrafts, setLocalDrafts] = useState<LocalDraft[]>(loadLocalDrafts);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [publishModalOpen, setPublishModalOpen] = useState(false);
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
 
   const pushToast = useCallback(
     (text: string, tone: ToastMessage["tone"] = "info") => {
@@ -158,14 +192,21 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, []);
 
-  const setThemeMode = useCallback((mode: ThemeMode) => {
-    setThemeModeState(mode);
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, mode);
-    } catch {
-      // ignore
-    }
-  }, []);
+  const setThemeMode = useCallback(
+    (mode: ThemeMode) => {
+      if (mode === themeMode) return;
+      setThemeModeState(mode);
+      if (fxEnabled) {
+        setThemeBlinkNonce((n) => n + 1);
+      }
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, mode);
+      } catch {
+        // ignore
+      }
+    },
+    [themeMode, fxEnabled]
+  );
 
   const setFxEnabled = useCallback((val: boolean) => {
     setFxEnabledState(val);
@@ -174,10 +215,6 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
     } catch {
       // ignore
     }
-  }, []);
-
-  const replayPvIntro = useCallback(() => {
-    setIntroReplayNonce((n) => n + 1);
   }, []);
 
   useEffect(() => {
@@ -204,11 +241,14 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const provider: BlogStorageProvider = useMemo(() => {
+    if (onlineSession) {
+      return new GitHubApiProvider(onlineSession, "content");
+    }
     if (isDevEnv) {
       return new LocalDevProvider();
     }
     return new StaticReadProvider();
-  }, [isDevEnv]);
+  }, [onlineSession, isDevEnv]);
 
   const effectiveCanWrite = provider.canWrite && !visitorPreview;
 
@@ -229,6 +269,7 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
       const state = await provider.loadState();
       setSections(state.sections);
       setPosts(state.posts);
+      setWorks(state.works || []);
       if (isDevEnv) {
         void refreshGitStatus();
       }
@@ -244,19 +285,43 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
     void refresh();
   }, [refresh]);
 
+  const loginOnlineWithPassword = useCallback(
+    async (password: string) => {
+      const verified = await loginWithVaultPassword(password);
+      sessionStorage.setItem(ONLINE_SESSION_KEY, JSON.stringify(verified));
+      setVisitorPreview(false);
+      setOnlineSession(verified);
+      pushToast(`密码验证通过，已进入线上编辑模式 (@${verified.username})`, "success");
+    },
+    [pushToast]
+  );
+
+  const logoutOnline = useCallback(() => {
+    sessionStorage.removeItem(ONLINE_SESSION_KEY);
+    setOnlineSession(null);
+    pushToast("已退出线上编辑模式", "info");
+  }, [pushToast]);
+
   const publishToGitHub = useCallback(
     async (commitMessage?: string) => {
       const res = await pushLocalGitChanges(commitMessage);
       setGitStatus(res.status);
       pushToast(
         res.committed
-          ? `已提交并推送到 ${res.branch}，GitHub Pages 将在 1 分钟内自动更新`
+          ? `已提交并推送到 ${res.branch}，GitHub Pages 约 1 分钟后自动更新`
           : `已推送最新分支 ${res.branch} 到 GitHub`,
         "success"
       );
     },
     [pushToast]
   );
+
+  const pullFromGitHub = useCallback(async () => {
+    const res = await pullLocalGitChanges();
+    setGitStatus(res.status);
+    await refresh();
+    pushToast(`已从云端拉取最新改动 (${res.branch})`, "success");
+  }, [refresh, pushToast]);
 
   const saveSections = useCallback(
     async (nextSections: Section[]) => {
@@ -267,7 +332,7 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
       const saved = await provider.saveSections(sections, nextSections);
       setSections(saved);
       void refreshGitStatus();
-      pushToast("栏目配置已保存到本地", "success");
+      pushToast("栏目配置已保存", "success");
     },
     [effectiveCanWrite, provider, sections, posts, pushToast, refreshGitStatus]
   );
@@ -287,9 +352,7 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
       });
       void refreshGitStatus();
       pushToast(
-        saved.draft
-          ? `草稿「${saved.title}」已保存到本地`
-          : `文章「${saved.title}」已保存，推送后即上线`,
+        saved.draft ? `草稿「${saved.title}」已保存` : `文章「${saved.title}」已发布`,
         "success"
       );
       return saved;
@@ -305,7 +368,45 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
       await provider.deletePost(post);
       setPosts((prev) => prev.filter((p) => p.id !== post.id));
       void refreshGitStatus();
-      pushToast(`已从本地删除文章「${post.title}」`, "info");
+      pushToast(`已永久删除文章「${post.title}」`, "info");
+    },
+    [effectiveCanWrite, provider, pushToast, refreshGitStatus]
+  );
+
+  const saveWork = useCallback(
+    async (work: Work): Promise<Work> => {
+      if (!effectiveCanWrite) {
+        throw new Error("当前为只读模式，无法发布或编辑作品。");
+      }
+      const saved = await provider.saveWork(work);
+      setWorks((prev) => {
+        const filtered = prev.filter((w) => w.id !== saved.id);
+        return [saved, ...filtered].sort((a, b) => {
+          if (a.featured !== b.featured) return a.featured ? -1 : 1;
+          return (
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          );
+        });
+      });
+      void refreshGitStatus();
+      pushToast(
+        saved.draft ? `作品草稿「${saved.title}」已保存` : `作品「${saved.title}」已发布`,
+        "success"
+      );
+      return saved;
+    },
+    [effectiveCanWrite, provider, pushToast, refreshGitStatus]
+  );
+
+  const deleteWork = useCallback(
+    async (work: Work) => {
+      if (!effectiveCanWrite) {
+        throw new Error("当前为只读模式，无法删除作品。");
+      }
+      await provider.deleteWork(work);
+      setWorks((prev) => prev.filter((w) => w.id !== work.id));
+      void refreshGitStatus();
+      pushToast(`已永久删除作品「${work.title}」`, "info");
     },
     [effectiveCanWrite, provider, pushToast, refreshGitStatus]
   );
@@ -317,7 +418,7 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
       }
       const res = await provider.uploadAsset(filename, base64);
       void refreshGitStatus();
-      pushToast(`图片已保存到本地：${filename}`, "success");
+      pushToast(`图片已上传：${filename}`, "success");
       return res;
     },
     [effectiveCanWrite, provider, pushToast, refreshGitStatus]
@@ -347,10 +448,17 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
     return posts.filter((p) => !p.draft);
   }, [posts, effectiveCanWrite]);
 
+  const visibleWorks = useMemo(() => {
+    if (effectiveCanWrite) return works;
+    return works.filter((w) => !w.draft);
+  }, [works, effectiveCanWrite]);
+
   const value: BlogContextValue = {
     sections,
     posts,
     visiblePosts,
+    works,
+    visibleWorks,
     loading,
     error,
     storageMode: provider.mode,
@@ -358,17 +466,20 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
     isDevEnv,
     visitorPreview,
     setVisitorPreview,
+    onlineSession,
+    loginOnlineWithPassword,
+    logoutOnline,
     gitStatus,
     refreshGitStatus,
     publishToGitHub,
+    pullFromGitHub,
     fontMode,
     setFontMode,
     themeMode,
     setThemeMode,
+    themeBlinkNonce,
     fxEnabled,
     setFxEnabled,
-    introReplayNonce,
-    replayPvIntro,
     localDrafts,
     upsertLocalDraft,
     removeLocalDraft,
@@ -376,6 +487,8 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
     saveSections,
     savePost,
     deletePost,
+    saveWork,
+    deleteWork,
     uploadAsset,
     resolveAssetUrl,
     toasts,
@@ -385,6 +498,8 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
     setSearchOpen,
     publishModalOpen,
     setPublishModalOpen,
+    loginModalOpen,
+    setLoginModalOpen,
   };
 
   return <BlogContext.Provider value={value}>{children}</BlogContext.Provider>;

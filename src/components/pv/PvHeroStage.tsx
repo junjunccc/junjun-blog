@@ -8,60 +8,51 @@ interface PvHeroStageProps {
   sectionCount: number;
   publishedCount: number;
   draftCount: number;
+  workCount: number;
 }
 
 /**
- * Z.A.T.O. PV Cinema Masthead for HomePage:
- * Combines snowfall dust, periodic discrete projector jitter, mm_extra1 film
- * frame border ticks, and the iconic PV 00:43/00:49 3-panel chromatic triptych
- * (Amber / Sage / Violet stippled strips).
+ * Z.A.T.O. PV final-frame inspired cinema masthead:
+ * Snowfall dust + chromatic RGB-split title + 3-panel PV stippled triptych.
  */
 export const PvHeroStage: React.FC<PvHeroStageProps> = ({
   sectionCount,
   publishedCount,
   draftCount,
+  workCount,
 }) => {
-  const { themeMode, fxEnabled, canWrite, replayPvIntro } = useBlog();
+  const { themeMode, fxEnabled, canWrite } = useBlog();
   const [pulseSlip, setPulseSlip] = useState(false);
 
   const triggerMicroSlip = () => {
     if (!fxEnabled) return;
     setPulseSlip(true);
-    window.setTimeout(() => setPulseSlip(false), 220);
+    window.setTimeout(() => setPulseSlip(false), 200);
   };
 
   return (
     <section className="relative overflow-hidden border border-[var(--z-border)] bg-[var(--z-bg)]">
-      {/* Top film-frame sprocket / telemetry bar (inspired by mm_extra1.png) */}
+      {/* Top film-frame telemetry bar */}
       <div className="font-zato-mono flex flex-wrap items-center justify-between gap-2 border-b border-[var(--z-border-dim)] bg-[var(--z-surface)] px-4 py-2 text-[10px] tracking-[0.16em] text-[var(--z-ink-dim)]">
         <span>{SITE_CONFIG.tagline}</span>
-        <div className="flex items-center gap-3">
-          <span className="text-[var(--z-red)]">
-            SECTORS: {String(sectionCount).padStart(2, "0")} // ENTRIES:{" "}
-            {String(publishedCount).padStart(2, "0")}
-            {canWrite && draftCount > 0 ? ` (+${draftCount} DRAFT)` : ""}
-          </span>
-          <button
-            type="button"
-            onClick={replayPvIntro}
-            className="cursor-pointer border border-[var(--z-border-mid)] bg-[var(--z-bg)] px-2 py-0.5 text-[10px] tracking-[0.12em] text-[var(--z-ink)] hover:border-[var(--z-gold)] hover:text-[var(--z-gold)]"
-          >
-            ▶ 重播 PV
-          </button>
-        </div>
+        <span className="text-[var(--z-red)]">
+          SECTORS: {String(sectionCount).padStart(2, "0")} // ENTRIES:{" "}
+          {String(publishedCount).padStart(2, "0")}
+          {canWrite && draftCount > 0 ? ` (+${draftCount})` : ""} // WORKS:{" "}
+          {String(workCount).padStart(2, "0")}
+        </span>
       </div>
 
       {/* Main Split Cinema Frame */}
       <div className="grid grid-cols-1 md:grid-cols-12">
-        {/* Left/Center Snowfall + Wordmark Stage */}
+        {/* Left/Center Snowfall + Wordmark Stage (PV 00:56 inspired) */}
         <div className="relative overflow-hidden px-6 py-9 sm:px-8 sm:py-11 md:col-span-8">
           <SnowDustCanvas
             themeMode={themeMode}
             enabled={fxEnabled}
-            density={30}
+            density={34}
           />
 
-          {/* Micro film-gate flash bar on triptych click */}
           {pulseSlip && (
             <div
               aria-hidden="true"
@@ -82,16 +73,21 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
               {SITE_CONFIG.homeDescription}
             </p>
 
-            {canWrite && (
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link to="/admin/editor" className="zato-btn zato-btn-gold">
-                  + 新建文章 / NEW ENTRY
-                </Link>
-                <Link to="/admin/sections" className="zato-btn">
-                  栏目管理 / MANAGE SECTORS
-                </Link>
-              </div>
-            )}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link to="/works" className="zato-btn">
+                作品集 / WORKS ({workCount})
+              </Link>
+              {canWrite && (
+                <>
+                  <Link to="/admin/editor" className="zato-btn zato-btn-gold">
+                    + 新建文章
+                  </Link>
+                  <Link to="/admin/works/editor" className="zato-btn">
+                    + 新建作品
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
         </div>
 
@@ -101,7 +97,6 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
           title="点击触发胶片跳帧效果"
           className="grid min-h-[132px] cursor-pointer grid-cols-3 gap-2 border-t border-[var(--z-border)] bg-black p-2.5 md:col-span-4 md:border-t-0 md:border-l"
         >
-          {/* Panel 1: Warm Amber Stipple */}
           <div className="zato-triptych-amber group relative flex flex-col items-center justify-between overflow-hidden p-2">
             <div className="zato-grain-mask zato-grain-live pointer-events-none absolute inset-0 opacity-80" />
             <span className="font-zato-mono relative z-10 self-start text-[9px] font-bold tracking-widest opacity-80">
@@ -123,7 +118,6 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
             </span>
           </div>
 
-          {/* Panel 2: Acid-Sage Stipple */}
           <div className="zato-triptych-sage group relative flex flex-col items-center justify-between overflow-hidden p-2">
             <div className="zato-grain-mask zato-grain-live pointer-events-none absolute inset-0 opacity-80" />
             <span className="font-zato-mono relative z-10 self-start text-[9px] font-bold tracking-widest opacity-80">
@@ -145,7 +139,6 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
             </span>
           </div>
 
-          {/* Panel 3: Dusty Violet Stipple + Moire Strip */}
           <div className="zato-triptych-violet group relative flex flex-col items-center justify-between overflow-hidden p-2">
             <div className="zato-grain-mask zato-grain-live pointer-events-none absolute inset-0 opacity-80" />
             <span className="font-zato-mono relative z-10 self-start text-[9px] font-bold tracking-widest opacity-80">
@@ -168,9 +161,9 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
         </div>
       </div>
 
-      {/* Bottom film credit strip (mm_extra1.png style) */}
+      {/* Bottom film credit strip */}
       <div className="font-zato-mono flex items-center justify-between border-t border-[var(--z-border-dim)] bg-[var(--z-surface)] px-4 py-1.5 text-[10px] tracking-[0.18em] text-[var(--z-ink-muted)]">
-        <span>{SITE_CONFIG.subtitle}</span>
+        <span>{SITE_CONFIG.author} // ARCHIVE NODE</span>
         <span>{SITE_CONFIG.copyrightYear} // SIGNAL_OK</span>
       </div>
     </section>

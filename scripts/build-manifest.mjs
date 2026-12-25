@@ -82,7 +82,18 @@ function parseYamlScalar(raw) {
   return trimmed;
 }
 
-export function parseFrontmatterFile(rawMarkdown, fileName) {
+function extractBodySummary(body) {
+  return body
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/\$\$[\s\S]*?\$\$/g, " [FORMULA] ")
+    .replace(/\$[^$\n]+\$/g, " [MATH] ")
+    .replace(/[#*_`>-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 140);
+}
+
+function splitFrontmatter(rawMarkdown) {
   const normalized = rawMarkdown.replace(/\r\n/g, "\n");
   const match = normalized.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   const data = {};
@@ -96,19 +107,17 @@ export function parseFrontmatterFile(rawMarkdown, fileName) {
       data[line.slice(0, idx).trim()] = parseYamlScalar(line.slice(idx + 1));
     }
   }
+  return { data, body, raw: normalized };
+}
+
+export function parseFrontmatterFile(rawMarkdown, fileName) {
+  const { data, body, raw } = splitFrontmatter(rawMarkdown);
   const fallbackId = fileName.replace(/\.md$/i, "");
   const nowIso = new Date().toISOString();
   const excerptRaw =
     typeof data.excerpt === "string" && data.excerpt.trim().length > 0
       ? data.excerpt
-      : body
-          .replace(/```[\s\S]*?```/g, " ")
-          .replace(/\$\$[\s\S]*?\$\$/g, " [FORMULA] ")
-          .replace(/\$[^$\n]+\$/g, " [MATH] ")
-          .replace(/[#*_`>-]/g, " ")
-          .replace(/\s+/g, " ")
-          .trim()
-          .slice(0, 140);
+      : extractBodySummary(body);
 
   return {
     meta: {
@@ -123,13 +132,47 @@ export function parseFrontmatterFile(rawMarkdown, fileName) {
       excerpt: excerptRaw,
       fileName,
     },
-    raw: normalized,
+    raw,
+  };
+}
+
+export function parseWorkFrontmatterFile(rawMarkdown, fileName) {
+  const { data, body, raw } = splitFrontmatter(rawMarkdown);
+  const fallbackId = fileName.replace(/\.md$/i, "");
+  const nowIso = new Date().toISOString();
+  const status =
+    data.status === "active" || data.status === "shipped" || data.status === "archived"
+      ? data.status
+      : "shipped";
+
+  return {
+    meta: {
+      id: String(data.id || fallbackId),
+      title: String(data.title || fallbackId),
+      slug: String(data.slug || fallbackId),
+      summary:
+        typeof data.summary === "string" && data.summary.trim().length > 0
+          ? data.summary
+          : extractBodySummary(body),
+      githubUrl: String(data.githubUrl || ""),
+      demoUrl: String(data.demoUrl || ""),
+      coverImage: String(data.coverImage || ""),
+      techStack: Array.isArray(data.techStack) ? data.techStack.map(String) : [],
+      status,
+      featured: Boolean(data.featured),
+      draft: Boolean(data.draft),
+      createdAt: String(data.createdAt || nowIso),
+      updatedAt: String(data.updatedAt || data.createdAt || nowIso),
+      fileName,
+    },
+    raw,
   };
 }
 
 export function buildPublicManifest(contentDir, outputDir) {
   const sectionsPath = path.join(contentDir, "sections.json");
   const postsDir = path.join(contentDir, "posts");
+  const worksDir = path.join(contentDir, "works");
   const assetsDir = path.join(contentDir, "assets");
 
   if (!fs.existsSync(sectionsPath)) {
@@ -143,8 +186,10 @@ export function buildPublicManifest(contentDir, outputDir) {
 
   fs.rmSync(outputDir, { recursive: true, force: true });
   const outPostsDir = path.join(outputDir, "posts");
+  const outWorksDir = path.join(outputDir, "works");
   const outAssetsDir = path.join(outputDir, "assets");
   fs.mkdirSync(outPostsDir, { recursive: true });
+  fs.mkdirSync(outWorksDir, { recursive: true });
   fs.mkdirSync(outAssetsDir, { recursive: true });
 
   const publishedPosts = [];
@@ -158,7 +203,6 @@ export function buildPublicManifest(contentDir, outputDir) {
       const fullPath = path.join(postsDir, fileName);
       const raw = fs.readFileSync(fullPath, "utf8");
       const { meta } = parseFrontmatterFile(raw, fileName);
-      // Drafts are strictly excluded from the public static build!
       if (meta.draft) continue;
       publishedPosts.push(meta);
       fs.copyFileSync(fullPath, path.join(outPostsDir, fileName));
@@ -168,6 +212,28 @@ export function buildPublicManifest(contentDir, outputDir) {
   publishedPosts.sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   );
+
+  const publishedWorks = [];
+  if (fs.existsSync(worksDir)) {
+    const files = fs
+      .readdirSync(worksDir)
+      .filter((f) => f.toLowerCase().endsWith(".md"))
+      .sort();
+
+    for (const fileName of files) {
+      const fullPath = path.join(worksDir, fileName);
+      const raw = fs.readFileSync(fullPath, "utf8");
+      const { meta } = parseWorkFrontmatterFile(raw, fileName);
+      if (meta.draft) continue;
+      publishedWorks.push(meta);
+      fs.copyFileSync(fullPath, path.join(outWorksDir, fileName));
+    }
+  }
+
+  publishedWorks.sort((a, b) => {
+    if (a.featured !== b.featured) return a.featured ? -1 : 1;
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
 
   if (fs.existsSync(assetsDir)) {
     for (const assetName of fs.readdirSync(assetsDir)) {
@@ -182,6 +248,7 @@ export function buildPublicManifest(contentDir, outputDir) {
     generatedAt: new Date().toISOString(),
     sections,
     posts: publishedPosts,
+    works: publishedWorks,
   };
 
   fs.writeFileSync(
@@ -203,6 +270,6 @@ if (isMain) {
   const outputDir = path.join(rootDir, "public", "generated");
   const manifest = buildPublicManifest(contentDir, outputDir);
   console.log(
-    `[build-manifest] Generated ${manifest.sections.length} sections, ${manifest.posts.length} public posts -> ${outputDir}`
+    `[build-manifest] Generated ${manifest.sections.length} sections, ${manifest.posts.length} public posts, ${manifest.works.length} public works -> ${outputDir}`
   );
 }

@@ -1,9 +1,11 @@
 import type {
+  AuthVaultFile,
   BlogState,
   LocalGitStatus,
   Post,
   Section,
   UploadedAsset,
+  Work,
 } from "../../types/blog";
 import type { BlogStorageProvider } from "./types";
 
@@ -53,6 +55,21 @@ export class LocalDevProvider implements BlogStorageProvider {
     );
   }
 
+  async saveWork(work: Work): Promise<Work> {
+    const res = await requestJson<{ work: Work }>("/__local_cms/works", {
+      method: "PUT",
+      body: JSON.stringify(work),
+    });
+    return res.work;
+  }
+
+  async deleteWork(work: Work): Promise<void> {
+    await requestJson<{ deleted: string }>(
+      `/__local_cms/works/${encodeURIComponent(work.fileName)}`,
+      { method: "DELETE" }
+    );
+  }
+
   async uploadAsset(filename: string, base64: string): Promise<UploadedAsset> {
     return requestJson<UploadedAsset>("/__local_cms/assets", {
       method: "POST",
@@ -80,5 +97,26 @@ export async function pushLocalGitChanges(
   return requestJson("/__local_cms/git-push", {
     method: "POST",
     body: JSON.stringify({ message }),
+  });
+}
+
+export async function pullLocalGitChanges(): Promise<{
+  ok: boolean;
+  output: string;
+  branch: string;
+  status: LocalGitStatus;
+}> {
+  return requestJson("/__local_cms/git-pull", {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export async function writeLocalAuthVault(
+  vault: AuthVaultFile
+): Promise<{ ok: boolean; path: string }> {
+  return requestJson("/__local_cms/auth-vault", {
+    method: "POST",
+    body: JSON.stringify(vault),
   });
 }

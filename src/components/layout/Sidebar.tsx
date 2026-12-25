@@ -32,10 +32,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
   const {
     sections,
     visiblePosts,
+    visibleWorks,
     canWrite,
     isDevEnv,
     visitorPreview,
     setVisitorPreview,
+    onlineSession,
     gitStatus,
     fontMode,
     setFontMode,
@@ -43,15 +45,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
     setThemeMode,
     fxEnabled,
     setFxEnabled,
-    replayPvIntro,
     localDrafts,
     setSearchOpen,
     setPublishModalOpen,
+    setLoginModalOpen,
   } = useBlog();
 
   const isHome = location.pathname === "/";
+  const isWorks = location.pathname.startsWith("/works");
   const isSectionsMgr = location.pathname === "/admin/sections";
   const isNewPost = location.pathname === "/admin/editor";
+  const isNewWork = location.pathname === "/admin/works/editor";
 
   const publishedCountBySection = (sectionId: string) =>
     visiblePosts.filter((p) => p.sectionId === sectionId && !p.draft).length;
@@ -59,6 +63,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
   const draftCountBySection = (sectionId: string) =>
     visiblePosts.filter((p) => p.sectionId === sectionId && p.draft).length;
 
+  const pubWorksCount = visibleWorks.filter((w) => !w.draft).length;
+  const draftWorksCount = visibleWorks.filter((w) => w.draft).length;
   const pendingChanges = gitStatus?.changedFiles.length ?? 0;
 
   return (
@@ -71,7 +77,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
         className="opacity-70"
       />
 
-      {/* Top Stamp Identity (bare, high contrast over rail) */}
+      {/* Top Stamp Identity (without "I Love the World..." subtitle) */}
       <div className="relative z-10 border-b border-[var(--z-border-dim)] px-6 pt-7 pb-5">
         <Link
           to="/"
@@ -81,8 +87,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
           <div className="zato-wordmark zato-chroma text-2xl">
             {SITE_CONFIG.title}
           </div>
-          <div className="font-zato-mono mt-2.5 text-[10px] leading-relaxed tracking-[0.14em] text-[var(--z-ink-dim)]">
-            {SITE_CONFIG.subtitle}
+          <div className="font-zato-mono mt-2 text-[10px] tracking-[0.18em] text-[var(--z-ink-dim)]">
+            {SITE_CONFIG.homeTitle}
           </div>
         </Link>
         <div className="font-zato-mono mt-3 flex items-center justify-between text-[10px] tracking-[0.14em] text-[var(--z-ink-muted)]">
@@ -110,6 +116,27 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
             </span>
           </Link>
 
+          {/* Standalone Portfolio Works (outside blog sections) */}
+          <Link
+            to="/works"
+            onClick={onNavigate}
+            data-ghost="WORKS // 作品集"
+            className={`zato-menu-ghost font-zato-mono flex items-center justify-between border-l-2 py-1.5 pl-3 text-xs tracking-[0.14em] no-underline ${
+              isWorks
+                ? "border-[var(--z-gold)] font-bold text-[var(--z-gold)]"
+                : "border-transparent text-[var(--z-ink)] hover:border-[var(--z-border)] hover:text-[var(--z-ink-strong)]"
+            }`}
+          >
+            <span>WORKS // 作品集</span>
+            <span className="text-[11px] opacity-75">
+              [{pubWorksCount}
+              {canWrite && draftWorksCount > 0 ? (
+                <span className="text-[var(--z-red)]">+{draftWorksCount}</span>
+              ) : null}
+              ]
+            </span>
+          </Link>
+
           <button
             type="button"
             onClick={() => {
@@ -124,10 +151,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
           </button>
         </div>
 
-        {/* Dynamic Sections — authentic Z.A.T.O. frameless menu stack */}
+        {/* Dynamic Blog Sections */}
         <div className="mb-2 flex items-center justify-between border-b border-[var(--z-border-dim)] pb-1.5 pl-3">
           <span className="font-zato-mono text-[10px] tracking-[0.18em] text-[var(--z-ink-muted)]">
-            SECTORS
+            SECTORS // 栏目
           </span>
           <span className="font-zato-mono text-[10px] text-[var(--z-ink-muted)]">
             {String(sections.length).padStart(2, "0")}
@@ -181,11 +208,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
           })}
         </ul>
 
-        {/* Local-Only Owner Controls (completely stripped on GitHub Pages) */}
+        {/* Owner Management Controls (Local Dev OR Online Password Logged-in) */}
         {canWrite && (
           <div className="mt-6 border-t border-[var(--z-border-dim)] pt-4">
             <div className="font-zato-mono mb-2 flex items-center justify-between pl-1 text-[10px] tracking-[0.16em] text-[var(--z-gold)]">
-              <span>LOCAL_CMS // 本地写作</span>
+              <span>{onlineSession ? "ONLINE_CMS // 云端编辑" : "LOCAL_CMS // 本地写作"}</span>
               <span>RW</span>
             </div>
             <div className="flex flex-col gap-1.5">
@@ -198,7 +225,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
                     : "border-[var(--z-gold)] bg-[var(--z-bg)] text-[var(--z-gold)] hover:bg-[var(--z-gold)] hover:text-[var(--z-gold-ink)]"
                 }`}
               >
-                + 新建文章 / NEW
+                + 新建文章 / NEW POST
+              </Link>
+              <Link
+                to="/admin/works/editor"
+                onClick={onNavigate}
+                className={`font-zato-mono block border px-3 py-1.5 text-xs tracking-[0.08em] no-underline ${
+                  isNewWork
+                    ? "border-[var(--z-gold)] bg-[var(--z-gold)] font-bold text-[var(--z-gold-ink)]"
+                    : "border-[var(--z-border-mid)] bg-[var(--z-bg)] text-[var(--z-ink)] hover:border-[var(--z-gold)] hover:text-[var(--z-gold)]"
+                }`}
+              >
+                + 新建作品 / NEW WORK
               </Link>
               <Link
                 to="/admin/sections"
@@ -211,17 +249,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
               >
                 栏目管理 / SECTORS
               </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  onNavigate?.();
-                  setPublishModalOpen(true);
-                }}
-                className="font-zato-mono flex w-full cursor-pointer items-center justify-between border border-[var(--z-red)] bg-[var(--z-bg)] px-3 py-1.5 text-left text-xs tracking-[0.08em] text-[var(--z-red-text)] hover:bg-[var(--z-red)] hover:text-[var(--z-red-ink)]"
-              >
-                <span>↑ 推送上线 / PUSH</span>
-                {pendingChanges > 0 && <span>[{pendingChanges}]</span>}
-              </button>
+              {isDevEnv && !onlineSession && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onNavigate?.();
+                    setPublishModalOpen(true);
+                  }}
+                  className="font-zato-mono flex w-full cursor-pointer items-center justify-between border border-[var(--z-red)] bg-[var(--z-bg)] px-3 py-1.5 text-left text-xs tracking-[0.08em] text-[var(--z-red-text)] hover:bg-[var(--z-red)] hover:text-[var(--z-red-ink)]"
+                >
+                  <span>↑↓ 同步 GitHub / SYNC</span>
+                  {pendingChanges > 0 && <span>[{pendingChanges}]</span>}
+                </button>
+              )}
               {localDrafts.length > 0 && (
                 <Link
                   to="/admin/editor?localDrafts=1"
@@ -237,7 +277,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
         )}
       </nav>
 
-      {/* Bottom Preferences (Z.A.T.O. Settings style) */}
+      {/* Bottom Preferences & Password Login Entry */}
       <div className="relative z-10 border-t border-[var(--z-border-dim)] bg-[var(--z-bg)] px-4 py-3.5">
         {/* Theme Switcher */}
         <div className="mb-2.5">
@@ -301,45 +341,50 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* FX Toggle + PV Replay + Local Visitor Preview */}
+        {/* FX Toggle + Visitor Preview (dev) + Password Login */}
         <div className="font-zato-mono flex items-center justify-between border-t border-[var(--z-border-dim)] pt-2.5 text-[10px]">
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setFxEnabled(!fxEnabled)}
-              className="cursor-pointer border border-[var(--z-border-mid)] bg-[var(--z-bg)] px-2 py-0.5 tracking-[0.08em] text-[var(--z-ink-dim)] hover:border-[var(--z-border)] hover:text-[var(--z-ink-strong)]"
-            >
-              FX: {fxEnabled ? "ON" : "OFF"}
-            </button>
+          <button
+            type="button"
+            onClick={() => setFxEnabled(!fxEnabled)}
+            className="cursor-pointer border border-[var(--z-border-mid)] bg-[var(--z-bg)] px-2 py-0.5 tracking-[0.08em] text-[var(--z-ink-dim)] hover:border-[var(--z-border)] hover:text-[var(--z-ink-strong)]"
+          >
+            FX: {fxEnabled ? "ON" : "OFF"}
+          </button>
+
+          <div className="flex items-center gap-2">
+            {isDevEnv && (
+              <button
+                type="button"
+                onClick={() => setVisitorPreview(!visitorPreview)}
+                title="切换线上访客只读视图预览"
+                className={`cursor-pointer border px-1.5 py-0.5 ${
+                  visitorPreview
+                    ? "border-[var(--z-ice)] bg-[var(--z-ice-deep)] text-white"
+                    : "border-[var(--z-border-mid)] bg-[var(--z-bg)] text-[var(--z-ink-dim)] hover:text-[var(--z-ink-strong)]"
+                }`}
+              >
+                {visitorPreview ? "访客中" : "只读预览"}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
                 onNavigate?.();
-                replayPvIntro();
+                setLoginModalOpen(true);
               }}
-              title="重播 Z.A.T.O. 风格 PV 过场"
-              className="cursor-pointer border border-[var(--z-border-mid)] bg-[var(--z-bg)] px-2 py-0.5 tracking-[0.08em] text-[var(--z-ink-dim)] hover:border-[var(--z-gold)] hover:text-[var(--z-gold)]"
-            >
-              ▶ PV
-            </button>
-          </div>
-
-          {isDevEnv ? (
-            <button
-              type="button"
-              onClick={() => setVisitorPreview(!visitorPreview)}
-              title="切换线上访客只读视图预览"
-              className={`cursor-pointer border px-2 py-0.5 ${
-                visitorPreview
-                  ? "border-[var(--z-ice)] bg-[var(--z-ice-deep)] text-white"
-                  : "border-[var(--z-border-mid)] bg-[var(--z-bg)] text-[var(--z-ink-dim)] hover:text-[var(--z-ink-strong)]"
+              className={`cursor-pointer border-0 bg-transparent p-0 tracking-[0.1em] ${
+                onlineSession
+                  ? "text-[var(--z-gold)] hover:underline"
+                  : "text-[var(--z-ink-muted)] hover:text-[var(--z-ink-strong)]"
               }`}
             >
-              {visitorPreview ? "访客中" : "只读预览"}
+              {onlineSession
+                ? `// @${onlineSession.username}`
+                : isDevEnv
+                ? "// 密码设置"
+                : "// LOGIN"}
             </button>
-          ) : (
-            <span className="text-[var(--z-ink-muted)]">READ_ONLY</span>
-          )}
+          </div>
         </div>
       </div>
     </aside>

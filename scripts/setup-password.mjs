@@ -15,7 +15,7 @@ async function main() {
     );
 
     const owner = (await rl.question("GitHub 用户名 (默认 junjunccc): ")).trim() || "junjunccc";
-    const repo = (await rl.question("GitHub 仓库名 (例如 junjunccc.github.io 或 blog): ")).trim();
+    const repo = (await rl.question("GitHub 仓库名 (默认 junjun-blog): ")).trim() || "junjun-blog";
     if (!repo) {
       console.error("错误：仓库名不能为空。");
       process.exit(1);

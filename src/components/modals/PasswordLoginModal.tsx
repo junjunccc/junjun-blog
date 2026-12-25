@@ -25,7 +25,7 @@ export const PasswordLoginModal: React.FC = () => {
   // Local-only vault setup state (for creating public/auth-vault.json without terminal)
   const [showSetup, setShowSetup] = useState(false);
   const [setupOwner, setSetupOwner] = useState("junjunccc");
-  const [setupRepo, setSetupRepo] = useState("junjunccc.github.io");
+  const [setupRepo, setSetupRepo] = useState("junjun-blog");
   const [setupBranch, setSetupBranch] = useState("main");
   const [setupPat, setSetupPat] = useState("");
   const [setupPassword, setSetupPassword] = useState("");

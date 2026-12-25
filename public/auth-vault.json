@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "algorithm": "AES-256-GCM",
+  "kdf": "PBKDF2-SHA256",
+  "iterations": 600000,
+  "salt": "1Qaf0ntEdXwo2TL2Z0AEDg==",
+  "iv": "DpLWqII+8xDn4r5V",
+  "ciphertext": "wHZye+WUHFJYb1PKR1Ph6CO/U8t7PAoZ0JCK0DX0+dYROKYiMU6OS7tL406gaME7C/pQARlWn9jLg2blH2WFPfTkVfmX8zeguxG5bVhZqHeKGfAdCt8OhIXiSXNW/ieg2+A3eAnDtFHM4DIOLEZt3TFFWYCjZRzfcg==",
+  "owner": "junjunccc",
+  "repo": "junjunccc.github.io",
+  "branch": "main",
+  "updatedAt": "2026-12-25T09:05:01.243Z"
+}

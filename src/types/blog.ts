@@ -35,6 +35,7 @@ export interface PostMeta {
 
 export interface Post extends PostMeta {
   content: string;
+  contentLoadError?: string;
 }
 
 export interface WorkMeta {
@@ -56,6 +57,7 @@ export interface WorkMeta {
 
 export interface Work extends WorkMeta {
   content: string;
+  contentLoadError?: string;
 }
 
 export interface FriendLink {

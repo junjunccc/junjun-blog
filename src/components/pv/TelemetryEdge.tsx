@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useBlog } from "../../context/BlogContext";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
 
 const TELEMETRY_WORDS = [
   "archive",
@@ -17,6 +18,7 @@ const TELEMETRY_WORDS = [
 export const TelemetryEdge: React.FC = () => {
   const location = useLocation();
   const { fxEnabled } = useBlog();
+  const reducedMotion = useReducedMotion();
   const [tick, setTick] = useState(2);
   const [frameNo, setFrameNo] = useState(1);
 
@@ -25,12 +27,12 @@ export const TelemetryEdge: React.FC = () => {
   }, [location.pathname]);
 
   useEffect(() => {
-    if (!fxEnabled) return;
+    if (!fxEnabled || reducedMotion) return;
     const id = window.setInterval(() => {
       setTick((t) => (t + 1) % 99);
     }, 2200);
     return () => window.clearInterval(id);
-  }, [fxEnabled]);
+  }, [fxEnabled, reducedMotion]);
 
   const pad2 = (n: number) => String(n).padStart(2, "0");
   const codeA = `${pad2((tick % 28) + 1)}122026`;

@@ -10,8 +10,15 @@ import { formatDateShort } from "../components/common/PostListRow";
 export const PostPage: React.FC = () => {
   const { postId } = useParams<{ postId: string }>();
   const navigate = useNavigate();
-  const { sections, visiblePosts, loading, canWrite, savePost, deletePost } =
-    useBlog();
+  const {
+    sections,
+    visiblePosts,
+    loading,
+    canWrite,
+    savePost,
+    deletePost,
+    refresh,
+  } = useBlog();
 
   const [activeHeadingId, setActiveHeadingId] = useState<string>("");
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
@@ -196,7 +203,7 @@ export const PostPage: React.FC = () => {
           <div className="font-zato-mono mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--z-ink-dim)]">
             <span>PUBLISHED: {formatDateShort(post.createdAt)}</span>
             <span>UPDATED: {formatDateShort(post.updatedAt)}</span>
-            <span>EST: {readMins} MIN</span>
+            {!post.contentLoadError && <span>EST: {readMins} MIN</span>}
             <span>ID: {post.id}</span>
           </div>
 
@@ -239,8 +246,31 @@ export const PostPage: React.FC = () => {
           </details>
         )}
 
-        {/* Markdown Body */}
-        <MarkdownRenderer content={post.content} />
+        {/* Markdown Body or Load Error Banner */}
+        {post.contentLoadError ? (
+          <div className="border border-[var(--z-red)] bg-[var(--z-red-dark)] p-6">
+            <div className="font-zato-mono text-xs font-bold text-[var(--z-red-text)]">
+              [LOAD_ERROR // 正文加载失败]
+            </div>
+            <p className="font-zato-body mt-2 mb-0 text-sm text-[var(--z-ink)]">
+              {post.contentLoadError}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void refresh()}
+                className="zato-btn zato-btn-gold text-xs"
+              >
+                重新加载 / RETRY
+              </button>
+              <Link to="/" className="zato-btn text-xs">
+                返回首页 / INDEX
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <MarkdownRenderer content={post.content} />
+        )}
 
         {/* Prev / Next Navigation */}
         {(prevPost || nextPost) && (

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import type { ThemeMode } from "../../types/blog";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
 
 interface SignalWaveCanvasProps {
   themeMode: ThemeMode;
@@ -21,6 +22,7 @@ export const SignalWaveCanvas: React.FC<SignalWaveCanvasProps> = ({
   className = "",
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -28,28 +30,10 @@ export const SignalWaveCanvas: React.FC<SignalWaveCanvasProps> = ({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const reducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     let pw = 1;
     let ph = 1;
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      pw = Math.max(32, Math.floor(rect.width / PIXEL_SIZE));
-      ph = Math.max(24, Math.floor(rect.height / PIXEL_SIZE));
-      canvas.width = pw;
-      canvas.height = ph;
-      ctx.imageSmoothingEnabled = false;
-    };
-
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
-
     const isLight = themeMode === "light";
-    let frame = 0;
+    let frame = !enabled || reducedMotion ? 6 : 0;
     let rafId = 0;
 
     const drawPixelSine = (
@@ -116,8 +100,27 @@ export const SignalWaveCanvas: React.FC<SignalWaveCanvasProps> = ({
       );
     };
 
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const nextW = Math.max(32, Math.floor(rect.width / PIXEL_SIZE));
+      const nextH = Math.max(24, Math.floor(rect.height / PIXEL_SIZE));
+      if (nextW === pw && nextH === ph && canvas.width === nextW && canvas.height === nextH) {
+        return;
+      }
+      pw = nextW;
+      ph = nextH;
+      canvas.width = pw;
+      canvas.height = ph;
+      ctx.imageSmoothingEnabled = false;
+      draw(frame);
+    };
+
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+
     if (!enabled || reducedMotion) {
-      draw(6);
+      draw(frame);
       return () => observer.disconnect();
     }
 
@@ -130,14 +133,14 @@ export const SignalWaveCanvas: React.FC<SignalWaveCanvasProps> = ({
       }
       rafId = window.requestAnimationFrame(loop);
     };
-    draw(0);
+    draw(frame);
     rafId = window.requestAnimationFrame(loop);
 
     return () => {
       window.cancelAnimationFrame(rafId);
       observer.disconnect();
     };
-  }, [themeMode, enabled]);
+  }, [themeMode, enabled, reducedMotion]);
 
   return (
     <canvas

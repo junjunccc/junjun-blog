@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useBlog } from "../context/BlogContext";
 import type { Post, WorkStatus } from "../types/blog";
 import { ConfirmDialog } from "../components/common/ConfirmDialog";
@@ -25,12 +25,27 @@ export const HomePage: React.FC = () => {
     resolveAssetUrl,
     refresh,
   } = useBlog();
-  const [selectedTag, setSelectedTag] = useState<string | null>(null);
-  const [draftFilter, setDraftFilter] = useState<"all" | "published" | "draft">(
-    "all"
-  );
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedTag = searchParams.get("tag") || null;
+  const rawStatus = searchParams.get("status");
+  const draftFilter: "all" | "published" | "draft" =
+    rawStatus === "published" || rawStatus === "draft" ? rawStatus : "all";
   const [pendingDelete, setPendingDelete] = useState<Post | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  const setSelectedTag = (tag: string | null) => {
+    const next = new URLSearchParams(searchParams);
+    if (tag) next.set("tag", tag);
+    else next.delete("tag");
+    setSearchParams(next, { replace: true });
+  };
+
+  const setDraftFilter = (status: "all" | "published" | "draft") => {
+    const next = new URLSearchParams(searchParams);
+    if (status === "all") next.delete("status");
+    else next.set("status", status);
+    setSearchParams(next, { replace: true });
+  };
 
   const sectionMap = useMemo(
     () => new Map(sections.map((s) => [s.id, s])),

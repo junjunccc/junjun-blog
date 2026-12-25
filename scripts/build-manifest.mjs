@@ -169,6 +169,21 @@ export function parseWorkFrontmatterFile(rawMarkdown, fileName) {
   };
 }
 
+function collectReferencedAssets(text, outSet) {
+  if (!text) return;
+  const regex = /content\/assets\/([^\s)"'<>\\#?]+)/g;
+  let m;
+  while ((m = regex.exec(text)) !== null) {
+    const rawName = m[1];
+    outSet.add(rawName);
+    try {
+      outSet.add(decodeURIComponent(rawName));
+    } catch {
+      // keep raw name if malformed percent-encoding
+    }
+  }
+}
+
 export function buildPublicManifest(contentDir, outputDir) {
   const sectionsPath = path.join(contentDir, "sections.json");
   const linksPath = path.join(contentDir, "links.json");
@@ -193,6 +208,8 @@ export function buildPublicManifest(contentDir, outputDir) {
   fs.mkdirSync(outWorksDir, { recursive: true });
   fs.mkdirSync(outAssetsDir, { recursive: true });
 
+  const referencedPublicAssets = new Set();
+
   const publishedPosts = [];
   if (fs.existsSync(postsDir)) {
     const files = fs
@@ -206,6 +223,7 @@ export function buildPublicManifest(contentDir, outputDir) {
       const { meta } = parseFrontmatterFile(raw, fileName);
       if (meta.draft) continue;
       publishedPosts.push(meta);
+      collectReferencedAssets(raw, referencedPublicAssets);
       fs.copyFileSync(fullPath, path.join(outPostsDir, fileName));
     }
   }
@@ -227,6 +245,7 @@ export function buildPublicManifest(contentDir, outputDir) {
       const { meta } = parseWorkFrontmatterFile(raw, fileName);
       if (meta.draft) continue;
       publishedWorks.push(meta);
+      collectReferencedAssets(raw, referencedPublicAssets);
       fs.copyFileSync(fullPath, path.join(outWorksDir, fileName));
     }
   }
@@ -236,21 +255,27 @@ export function buildPublicManifest(contentDir, outputDir) {
     return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
   });
 
-  if (fs.existsSync(assetsDir)) {
-    for (const assetName of fs.readdirSync(assetsDir)) {
-      const src = path.join(assetsDir, assetName);
-      if (fs.statSync(src).isFile()) {
-        fs.copyFileSync(src, path.join(outAssetsDir, assetName));
-      }
-    }
-  }
-
   let links = [];
   if (fs.existsSync(linksPath)) {
     const linksFile = JSON.parse(fs.readFileSync(linksPath, "utf8"));
     links = [...(linksFile.links || [])].sort(
       (a, b) => (a.order ?? 0) - (b.order ?? 0)
     );
+    for (const link of links) {
+      collectReferencedAssets(link.avatar, referencedPublicAssets);
+    }
+  }
+
+  // Only copy assets referenced by published posts, published works, or public friend links.
+  // Assets belonging exclusively to draft posts/works are never deployed to public output.
+  if (fs.existsSync(assetsDir)) {
+    for (const assetName of fs.readdirSync(assetsDir)) {
+      if (!referencedPublicAssets.has(assetName)) continue;
+      const src = path.join(assetsDir, assetName);
+      if (fs.statSync(src).isFile()) {
+        fs.copyFileSync(src, path.join(outAssetsDir, assetName));
+      }
+    }
   }
 
   const manifest = {

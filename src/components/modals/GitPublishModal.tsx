@@ -102,7 +102,7 @@ export const GitPublishModal: React.FC = () => {
               </span>
             </div>
             <div>
-              本地未提交改动：
+              待同步内容改动（仅限 content/ 与密码金库）：
               <span className="text-[var(--z-gold)]">
                 {gitStatus?.changedFiles.length ?? 0} 项
               </span>

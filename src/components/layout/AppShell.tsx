@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { SITE_CONFIG } from "../../config/site.config";
 import { useBlog } from "../../context/BlogContext";
@@ -14,6 +14,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { toasts, dismissToast, storageMode, canWrite } = useBlog();
+
+  // Reset viewport scroll position on route transitions (desktop & mobile)
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [location.pathname]);
 
   return (
     <div className="doomer-concrete-wall flex min-h-screen text-[var(--z-ink)]">

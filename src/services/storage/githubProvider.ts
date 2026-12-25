@@ -143,10 +143,36 @@ export class GitHubApiProvider implements BlogStorageProvider {
   readonly canWrite = true;
   private readonly session: GitHubSession;
   private readonly contentDir: string;
+  /** Optimistic concurrency map: tracks the last loaded/written blob SHA per repo file path */
+  private readonly loadedShas = new Map<string, string>();
 
   constructor(session: GitHubSession, contentDir = "content") {
     this.session = session;
     this.contentDir = contentDir;
+  }
+
+  private async handleWriteResponse(
+    res: Response,
+    filePath: string,
+    actionLabel: string
+  ): Promise<void> {
+    if (res.status === 409 || res.status === 422) {
+      throw new Error(
+        `版本冲突：${actionLabel}已在其他设备被修改或创建，请先刷新页面获取最新版本后再保存，避免覆盖他人改动。`
+      );
+    }
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      throw new Error(`${actionLabel}失败 (${res.status}): ${errText}`);
+    }
+    try {
+      const data = (await res.json()) as { content?: { sha?: string } };
+      if (data?.content?.sha) {
+        this.loadedShas.set(filePath, data.content.sha);
+      }
+    } catch {
+      // ignore non-JSON body
+    }
   }
 
   private get headers(): Record<string, string> {
@@ -186,17 +212,49 @@ export class GitHubApiProvider implements BlogStorageProvider {
 
   private async loadMarkdownDirectory<T>(
     dirRelPath: string,
-    parser: (raw: string, fileName: string) => T
+    parser: (raw: string, fileName: string) => T,
+    options?: { recordShas?: boolean; strict?: boolean }
   ): Promise<T[]> {
+    const recordShas = options?.recordShas ?? true;
+    const strict = options?.strict ?? false;
+
     const listRes = await fetch(this.contentUrl(dirRelPath, true), {
       headers: this.headers,
       cache: "no-store",
     });
-    if (!listRes.ok) return [];
-    const items = (await listRes.json()) as GitHubContentItem[];
-    const mdFiles = Array.isArray(items)
-      ? items.filter((item) => item.type === "file" && item.name.endsWith(".md"))
-      : [];
+    if (listRes.status === 404) return [];
+    if (!listRes.ok) {
+      if (strict) {
+        throw new Error(
+          `无法完整读取远端目录 ${dirRelPath} (${listRes.status})，已中止操作以防止误删非空栏目，请稍后重试。`
+        );
+      }
+      return [];
+    }
+    let items: unknown;
+    try {
+      items = await listRes.json();
+    } catch {
+      if (strict) {
+        throw new Error(
+          `远端目录 ${dirRelPath} 返回了无效的 JSON 响应，已中止操作以防止误删非空栏目，请稍后重试。`
+        );
+      }
+      return [];
+    }
+
+    if (!Array.isArray(items)) {
+      if (strict) {
+        throw new Error(
+          `远端目录 ${dirRelPath} 返回异常的非数组数据，已中止操作以防止误删非空栏目，请稍后重试。`
+        );
+      }
+      return [];
+    }
+
+    const mdFiles = (items as GitHubContentItem[]).filter(
+      (item) => item && item.type === "file" && typeof item.name === "string" && item.name.endsWith(".md")
+    );
 
     const loaded = await Promise.all(
       mdFiles.map(async (item): Promise<T | null> => {
@@ -204,8 +262,18 @@ export class GitHubApiProvider implements BlogStorageProvider {
           headers: this.headers,
           cache: "no-store",
         });
-        if (!fileRes.ok) return null;
+        if (!fileRes.ok) {
+          if (strict) {
+            throw new Error(
+              `无法完整读取远端文章 ${item.name} (${fileRes.status})，已中止操作以防止误删非空栏目，请稍后重试。`
+            );
+          }
+          return null;
+        }
         const fileData = (await fileRes.json()) as GitHubContentItem;
+        if (recordShas && fileData.sha) {
+          this.loadedShas.set(item.path, fileData.sha);
+        }
         const raw = base64ToUtf8(fileData.content || "");
         return parser(raw, item.name);
       })
@@ -227,6 +295,9 @@ export class GitHubApiProvider implements BlogStorageProvider {
       throw new Error(`从 GitHub 读取栏目配置失败 (${sectionsRes.status})`);
     }
     const sectionsData = (await sectionsRes.json()) as GitHubContentItem;
+    if (sectionsData.sha) {
+      this.loadedShas.set(sectionsPath, sectionsData.sha);
+    }
     const sectionsJson = JSON.parse(
       base64ToUtf8(sectionsData.content || "")
     ) as SectionsFile;
@@ -247,10 +318,15 @@ export class GitHubApiProvider implements BlogStorageProvider {
     let links: FriendLink[] = [];
     if (linksRes.ok) {
       const linksData = (await linksRes.json()) as GitHubContentItem;
+      if (linksData.sha) {
+        this.loadedShas.set(linksPath, linksData.sha);
+      }
       const linksJson = JSON.parse(
         base64ToUtf8(linksData.content || "")
       ) as LinksFile;
       links = [...(linksJson.links || [])].sort((a, b) => a.order - b.order);
+    } else if (linksRes.status === 404) {
+      this.loadedShas.delete(linksPath);
     }
 
     posts.sort(
@@ -265,16 +341,22 @@ export class GitHubApiProvider implements BlogStorageProvider {
   }
 
   async saveSections(previous: Section[], next: Section[]): Promise<Section[]> {
-    const live = await this.loadState();
-    assertSectionUpdateSafe(previous, next, live.posts);
+    const sectionsPath = `${this.contentDir}/sections.json`;
+    // Preserve the SHA loaded before user started editing to detect concurrent edits on other devices
+    const expectedSha = this.loadedShas.get(sectionsPath);
+    // Check live posts strictly (fail-closed on any remote error) WITHOUT mutating cached post SHAs
+    const livePosts = await this.loadMarkdownDirectory(
+      `${this.contentDir}/posts`,
+      parseMarkdownPost,
+      { recordShas: false, strict: true }
+    );
+    assertSectionUpdateSafe(previous, next, livePosts);
 
     const normalized = next.map((s, idx) => ({
       ...s,
       order: idx + 1,
       code: String(idx + 1).padStart(2, "0"),
     }));
-    const sectionsPath = `${this.contentDir}/sections.json`;
-    const sha = await this.getFileSha(sectionsPath);
     const payload: SectionsFile = { version: 1, sections: normalized };
 
     const res = await fetch(this.contentUrl(sectionsPath, false), {
@@ -284,15 +366,11 @@ export class GitHubApiProvider implements BlogStorageProvider {
         message: `cms: update sections (${normalized.map((s) => s.name).join(", ")})`,
         content: utf8ToBase64(JSON.stringify(payload, null, 2) + "\n"),
         branch: this.session.branch,
-        ...(sha ? { sha } : {}),
+        ...(expectedSha ? { sha: expectedSha } : {}),
       }),
     });
 
-    if (!res.ok) {
-      const errText = await res.text().catch(() => "");
-      throw new Error(`提交栏目更新失败 (${res.status}): ${errText}`);
-    }
-
+    await this.handleWriteResponse(res, sectionsPath, "栏目配置");
     return normalized;
   }
 
@@ -301,31 +379,28 @@ export class GitHubApiProvider implements BlogStorageProvider {
     const fileName = safeFile.endsWith(".md") ? safeFile : `${safeFile}.md`;
     const target: Post = { ...post, fileName };
     const filePath = `${this.contentDir}/posts/${fileName}`;
-    const sha = await this.getFileSha(filePath);
+    // Use cached SHA from load/previous save for optimistic concurrency protection
+    const expectedSha = this.loadedShas.get(filePath);
     const markdown = serializeMarkdownPost(target);
 
     const res = await fetch(this.contentUrl(filePath, false), {
       method: "PUT",
       headers: this.headers,
       body: JSON.stringify({
-        message: `${sha ? "cms: update" : "cms: publish"} post "${target.title}"`,
+        message: `${expectedSha ? "cms: update" : "cms: publish"} post "${target.title}"`,
         content: utf8ToBase64(markdown),
         branch: this.session.branch,
-        ...(sha ? { sha } : {}),
+        ...(expectedSha ? { sha: expectedSha } : {}),
       }),
     });
 
-    if (!res.ok) {
-      const errText = await res.text().catch(() => "");
-      throw new Error(`提交文章失败 (${res.status}): ${errText}`);
-    }
-
+    await this.handleWriteResponse(res, filePath, `文章「${target.title}」`);
     return target;
   }
 
   async deletePost(post: Post): Promise<void> {
     const filePath = `${this.contentDir}/posts/${post.fileName}`;
-    const sha = await this.getFileSha(filePath);
+    const sha = this.loadedShas.get(filePath) ?? (await this.getFileSha(filePath));
     if (!sha) return;
 
     const res = await fetch(this.contentUrl(filePath, false), {
@@ -338,10 +413,16 @@ export class GitHubApiProvider implements BlogStorageProvider {
       }),
     });
 
+    if (res.status === 409) {
+      throw new Error(
+        `版本冲突：文章「${post.title}」已在其他设备被修改，请先刷新页面确认最新内容后再删除。`
+      );
+    }
     if (!res.ok) {
       const errText = await res.text().catch(() => "");
       throw new Error(`删除文章失败 (${res.status}): ${errText}`);
     }
+    this.loadedShas.delete(filePath);
   }
 
   async saveWork(work: Work): Promise<Work> {
@@ -349,31 +430,27 @@ export class GitHubApiProvider implements BlogStorageProvider {
     const fileName = safeFile.endsWith(".md") ? safeFile : `${safeFile}.md`;
     const target: Work = { ...work, fileName };
     const filePath = `${this.contentDir}/works/${fileName}`;
-    const sha = await this.getFileSha(filePath);
+    const expectedSha = this.loadedShas.get(filePath);
     const markdown = serializeMarkdownWork(target);
 
     const res = await fetch(this.contentUrl(filePath, false), {
       method: "PUT",
       headers: this.headers,
       body: JSON.stringify({
-        message: `${sha ? "cms: update" : "cms: publish"} work "${target.title}"`,
+        message: `${expectedSha ? "cms: update" : "cms: publish"} work "${target.title}"`,
         content: utf8ToBase64(markdown),
         branch: this.session.branch,
-        ...(sha ? { sha } : {}),
+        ...(expectedSha ? { sha: expectedSha } : {}),
       }),
     });
 
-    if (!res.ok) {
-      const errText = await res.text().catch(() => "");
-      throw new Error(`提交作品失败 (${res.status}): ${errText}`);
-    }
-
+    await this.handleWriteResponse(res, filePath, `作品「${target.title}」`);
     return target;
   }
 
   async deleteWork(work: Work): Promise<void> {
     const filePath = `${this.contentDir}/works/${work.fileName}`;
-    const sha = await this.getFileSha(filePath);
+    const sha = this.loadedShas.get(filePath) ?? (await this.getFileSha(filePath));
     if (!sha) return;
 
     const res = await fetch(this.contentUrl(filePath, false), {
@@ -386,16 +463,22 @@ export class GitHubApiProvider implements BlogStorageProvider {
       }),
     });
 
+    if (res.status === 409) {
+      throw new Error(
+        `版本冲突：作品「${work.title}」已在其他设备被修改，请先刷新页面确认最新内容后再删除。`
+      );
+    }
     if (!res.ok) {
       const errText = await res.text().catch(() => "");
       throw new Error(`删除作品失败 (${res.status}): ${errText}`);
     }
+    this.loadedShas.delete(filePath);
   }
 
   async saveLinks(next: FriendLink[]): Promise<FriendLink[]> {
     const normalized = next.map((item, idx) => ({ ...item, order: idx + 1 }));
     const linksPath = `${this.contentDir}/links.json`;
-    const sha = await this.getFileSha(linksPath);
+    const expectedSha = this.loadedShas.get(linksPath);
     const payload: LinksFile = { version: 1, links: normalized };
 
     const res = await fetch(this.contentUrl(linksPath, false), {
@@ -405,15 +488,11 @@ export class GitHubApiProvider implements BlogStorageProvider {
         message: `cms: update friend links (${normalized.length})`,
         content: utf8ToBase64(JSON.stringify(payload, null, 2) + "\n"),
         branch: this.session.branch,
-        ...(sha ? { sha } : {}),
+        ...(expectedSha ? { sha: expectedSha } : {}),
       }),
     });
 
-    if (!res.ok) {
-      const errText = await res.text().catch(() => "");
-      throw new Error(`提交友链更新失败 (${res.status}): ${errText}`);
-    }
-
+    await this.handleWriteResponse(res, linksPath, "友链目录");
     return normalized;
   }
 

@@ -61,6 +61,64 @@ function runGit(cwd: string, args: string[]): string {
   }).trim();
 }
 
+/** Paths managed by the local CMS; keeps auto-sync from accidentally committing unrelated files */
+const CMS_SYNC_PATHS = ["content", "public/auth-vault.json"];
+
+function isPathTrackedInGit(rootDir: string, relPath: string): boolean {
+  try {
+    const out = runGit(rootDir, ["ls-files", "--", relPath]);
+    return out.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+/** Paths eligible for `git add -A -- ...` (must exist in worktree or index) */
+function getAddableSyncPaths(rootDir: string): string[] {
+  return CMS_SYNC_PATHS.filter(
+    (rel) =>
+      fs.existsSync(path.join(rootDir, rel)) || isPathTrackedInGit(rootDir, rel)
+  );
+}
+
+export function commitScopedCmsChanges(
+  rootDir: string,
+  customMessage?: string
+): boolean {
+  const addPaths = getAddableSyncPaths(rootDir);
+  if (addPaths.length > 0) {
+    runGit(rootDir, ["add", "-A", "--", ...addPaths]);
+  }
+
+  // Inspect staged CMS paths directly against CMS_SYNC_PATHS so already-staged deletions
+  // (which `git ls-files` no longer lists) are still detected and committed.
+  const stagedRaw = runGit(rootDir, [
+    "diff",
+    "--cached",
+    "--name-only",
+    "--",
+    ...CMS_SYNC_PATHS,
+  ]);
+  const stagedFiles = stagedRaw
+    ? stagedRaw
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : [];
+  if (stagedFiles.length === 0) return false;
+
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const defaultMsg = `blog: update content (${now.getFullYear()}-${pad(
+    now.getMonth() + 1
+  )}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())})`;
+  const commitMsg = customMessage?.trim() || defaultMsg;
+
+  // --only commits strictly the staged CMS files while leaving any unrelated pre-staged files intact
+  runGit(rootDir, ["commit", "--only", "-m", commitMsg, "--", ...stagedFiles]);
+  return true;
+}
+
 function inspectGitStatus(rootDir: string) {
   try {
     const branch = runGit(rootDir, ["rev-parse", "--abbrev-ref", "HEAD"]);
@@ -70,7 +128,12 @@ function inspectGitStatus(rootDir: string) {
     } catch {
       remoteUrl = "";
     }
-    const porcelain = runGit(rootDir, ["status", "--porcelain"]);
+    const porcelain = runGit(rootDir, [
+      "status",
+      "--porcelain",
+      "--",
+      ...CMS_SYNC_PATHS,
+    ]);
     const changedFiles = porcelain
       ? porcelain
           .split(/\r?\n/)
@@ -235,21 +298,7 @@ export function localCmsPlugin(): Plugin {
               return;
             }
 
-            runGit(rootDir, ["add", "-A"]);
-            const afterAdd = runGit(rootDir, ["status", "--porcelain"]);
-            let committed = false;
-            if (afterAdd) {
-              const now = new Date();
-              const pad = (n: number) => String(n).padStart(2, "0");
-              const defaultMsg = `blog: update content (${now.getFullYear()}-${pad(
-                now.getMonth() + 1
-              )}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(
-                now.getMinutes()
-              )})`;
-              const commitMsg = body.message?.trim() || defaultMsg;
-              runGit(rootDir, ["commit", "-m", commitMsg]);
-              committed = true;
-            }
+            const committed = commitScopedCmsChanges(rootDir, body.message);
 
             runGit(rootDir, ["push", "-u", "origin", status.branch || "main"]);
             sendJson(res, 200, {

@@ -17,6 +17,7 @@ export const WorkDetailPage: React.FC = () => {
     saveWork,
     deleteWork,
     resolveAssetUrl,
+    refresh,
   } = useBlog();
 
   const [activeHeadingId, setActiveHeadingId] = useState("");
@@ -202,7 +203,7 @@ export const WorkDetailPage: React.FC = () => {
             <div className="font-zato-mono mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--z-ink-dim)]">
               <span>CREATED: {formatDateShort(work.createdAt)}</span>
               <span>UPDATED: {formatDateShort(work.updatedAt)}</span>
-              <span>EST: {readMins} MIN</span>
+              {!work.contentLoadError && <span>EST: {readMins} MIN</span>}
             </div>
 
             {work.techStack.length > 0 && (
@@ -246,8 +247,31 @@ export const WorkDetailPage: React.FC = () => {
           </div>
         </header>
 
-        {/* Markdown Body */}
-        <MarkdownRenderer content={work.content} />
+        {/* Markdown Body or Load Error Banner */}
+        {work.contentLoadError ? (
+          <div className="border border-[var(--z-red)] bg-[var(--z-red-dark)] p-6">
+            <div className="font-zato-mono text-xs font-bold text-[var(--z-red-text)]">
+              [LOAD_ERROR // 作品正文加载失败]
+            </div>
+            <p className="font-zato-body mt-2 mb-0 text-sm text-[var(--z-ink)]">
+              {work.contentLoadError}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void refresh()}
+                className="zato-btn zato-btn-gold text-xs"
+              >
+                重新加载 / RETRY
+              </button>
+              <Link to="/works" className="zato-btn text-xs">
+                返回作品集 / WORKS
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <MarkdownRenderer content={work.content} />
+        )}
       </article>
 
       {/* Desktop Sticky TOC */}

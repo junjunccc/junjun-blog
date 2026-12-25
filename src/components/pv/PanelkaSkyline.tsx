@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import type { ThemeMode } from "../../types/blog";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
 
 interface PanelkaSkylineProps {
   themeMode: ThemeMode;
@@ -151,6 +152,7 @@ export const PanelkaSkyline: React.FC<PanelkaSkylineProps> = ({
   fxEnabled = true,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -158,25 +160,9 @@ export const PanelkaSkyline: React.FC<PanelkaSkylineProps> = ({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const reducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     let pw = 1;
     let ph = 1;
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      pw = Math.max(64, Math.floor(rect.width / PIXEL_SIZE));
-      ph = Math.max(36, Math.floor(rect.height / PIXEL_SIZE));
-      canvas.width = pw;
-      canvas.height = ph;
-      ctx.imageSmoothingEnabled = false;
-    };
-
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
+    let currentFrame = 0;
 
     const isLight = themeMode === "light";
     const pal = {
@@ -405,30 +391,48 @@ export const PanelkaSkyline: React.FC<PanelkaSkylineProps> = ({
       });
     };
 
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const nextW = Math.max(64, Math.floor(rect.width / PIXEL_SIZE));
+      const nextH = Math.max(36, Math.floor(rect.height / PIXEL_SIZE));
+      if (nextW === pw && nextH === ph && canvas.width === nextW && canvas.height === nextH) {
+        return;
+      }
+      pw = nextW;
+      ph = nextH;
+      canvas.width = pw;
+      canvas.height = ph;
+      ctx.imageSmoothingEnabled = false;
+      draw(currentFrame);
+    };
+
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+
     if (!fxEnabled || reducedMotion) {
-      draw(0);
+      draw(currentFrame);
       return () => observer.disconnect();
     }
 
-    let frame = 0;
     let rafId = 0;
     let lastTick = 0;
     const loop = (ts: number) => {
       if (ts - lastTick >= FRAME_INTERVAL_MS) {
         lastTick = ts;
-        frame += 1;
-        draw(frame);
+        currentFrame += 1;
+        draw(currentFrame);
       }
       rafId = window.requestAnimationFrame(loop);
     };
-    draw(0);
+    draw(currentFrame);
     rafId = window.requestAnimationFrame(loop);
 
     return () => {
       window.cancelAnimationFrame(rafId);
       observer.disconnect();
     };
-  }, [themeMode, fxEnabled]);
+  }, [themeMode, fxEnabled, reducedMotion]);
 
   return (
     <canvas

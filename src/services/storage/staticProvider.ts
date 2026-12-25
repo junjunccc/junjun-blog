@@ -26,15 +26,29 @@ export class StaticReadProvider implements BlogStorageProvider {
     const posts = await Promise.all(
       (manifest.posts || [])
         .filter((meta) => !meta.draft)
-        .map(async (meta) => {
-          const res = await fetch(
-            `./generated/posts/${encodeURIComponent(meta.fileName)}`
-          );
-          if (!res.ok) {
-            return { ...meta, content: "" } as Post;
+        .map(async (meta): Promise<Post> => {
+          try {
+            const res = await fetch(
+              `./generated/posts/${encodeURIComponent(meta.fileName)}`
+            );
+            if (!res.ok) {
+              return {
+                ...meta,
+                content: "",
+                contentLoadError: `正文文件加载失败 (HTTP ${res.status})`,
+              };
+            }
+            const raw = await res.text();
+            return parseMarkdownPost(raw, meta.fileName);
+          } catch (err) {
+            return {
+              ...meta,
+              content: "",
+              contentLoadError: `正文网络请求中断：${
+                err instanceof Error ? err.message : String(err)
+              }`,
+            };
           }
-          const raw = await res.text();
-          return parseMarkdownPost(raw, meta.fileName);
         })
     );
 
@@ -45,15 +59,29 @@ export class StaticReadProvider implements BlogStorageProvider {
     const works = await Promise.all(
       (manifest.works || [])
         .filter((meta) => !meta.draft)
-        .map(async (meta) => {
-          const res = await fetch(
-            `./generated/works/${encodeURIComponent(meta.fileName)}`
-          );
-          if (!res.ok) {
-            return { ...meta, content: "" } as Work;
+        .map(async (meta): Promise<Work> => {
+          try {
+            const res = await fetch(
+              `./generated/works/${encodeURIComponent(meta.fileName)}`
+            );
+            if (!res.ok) {
+              return {
+                ...meta,
+                content: "",
+                contentLoadError: `作品正文加载失败 (HTTP ${res.status})`,
+              };
+            }
+            const raw = await res.text();
+            return parseMarkdownWork(raw, meta.fileName);
+          } catch (err) {
+            return {
+              ...meta,
+              content: "",
+              contentLoadError: `作品正文网络请求中断：${
+                err instanceof Error ? err.message : String(err)
+              }`,
+            };
           }
-          const raw = await res.text();
-          return parseMarkdownWork(raw, meta.fileName);
         })
     );
 

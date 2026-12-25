@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useBlog } from "../context/BlogContext";
 import type { Work, WorkStatus } from "../types/blog";
 import { ConfirmDialog } from "../components/common/ConfirmDialog";
@@ -14,10 +14,29 @@ const STATUS_LABEL: Record<WorkStatus, string> = {
 export const WorksPage: React.FC = () => {
   const { visibleWorks, loading, canWrite, deleteWork, resolveAssetUrl } =
     useBlog();
-  const [selectedTech, setSelectedTech] = useState<string | null>(null);
-  const [statusFilter, setStatusFilter] = useState<"all" | WorkStatus>("all");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedTech = searchParams.get("tech") || null;
+  const rawStatus = searchParams.get("status");
+  const statusFilter: "all" | WorkStatus =
+    rawStatus === "active" || rawStatus === "shipped" || rawStatus === "archived"
+      ? rawStatus
+      : "all";
   const [pendingDelete, setPendingDelete] = useState<Work | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  const setSelectedTech = (tech: string | null) => {
+    const next = new URLSearchParams(searchParams);
+    if (tech) next.set("tech", tech);
+    else next.delete("tech");
+    setSearchParams(next, { replace: true });
+  };
+
+  const setStatusFilter = (status: "all" | WorkStatus) => {
+    const next = new URLSearchParams(searchParams);
+    if (status === "all") next.delete("status");
+    else next.set("status", status);
+    setSearchParams(next, { replace: true });
+  };
 
   const allTechs = useMemo(() => {
     const counts = new Map<string, number>();

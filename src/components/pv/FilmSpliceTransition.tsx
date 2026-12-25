@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useBlog } from "../../context/BlogContext";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
 
 const FILM_DURATION_MS = 440;
 const FILM_FPS = 15;
@@ -31,16 +32,27 @@ export const FilmSpliceTransition: React.FC = () => {
   const location = useLocation();
   const { fxEnabled, themeMode } = useBlog();
   const [snap, setSnap] = useState<FrameSnapshot | null>(null);
+  const reducedMotion = useReducedMotion();
 
   const prevPathRef = useRef(location.pathname);
   const frameCounterRef = useRef(1);
   const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
+    if (!fxEnabled || reducedMotion) {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      setSnap(null);
+    }
+  }, [fxEnabled, reducedMotion]);
+
+  useEffect(() => {
     if (prevPathRef.current === location.pathname) return;
     prevPathRef.current = location.pathname;
 
-    if (!fxEnabled) return;
+    if (!fxEnabled || reducedMotion) return;
 
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
@@ -86,9 +98,9 @@ export const FilmSpliceTransition: React.FC = () => {
         rafRef.current = null;
       }
     };
-  }, [location.pathname, fxEnabled]);
+  }, [location.pathname, fxEnabled, reducedMotion]);
 
-  if (!snap || !fxEnabled) return null;
+  if (!snap || !fxEnabled || reducedMotion) return null;
 
   const p = snap.progress;
   const isLight = themeMode === "light";

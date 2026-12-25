@@ -27,7 +27,7 @@ function fileToBase64(file: File): Promise<string> {
 
 export const EditorPage: React.FC = () => {
   const { postId } = useParams<{ postId?: string }>();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const {
     sections,
@@ -68,12 +68,54 @@ export const EditorPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [pendingRestoreDraft, setPendingRestoreDraft] = useState<LocalDraft | null>(null);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const loadedTargetRef = useRef<string | null>(null);
+  const [activeLocalDraftKey, setActiveLocalDraftKey] = useState<string | null>(null);
+
+  const restoreDraftKey = searchParams.get("restoreDraft");
 
   useEffect(() => {
+    // 1. If a specific local draft restore was requested via query param, apply it ONLY
+    //    when the editor's target post matches the draft's owner (prevents overwriting another post).
+    if (restoreDraftKey) {
+      const targetDraft = localDrafts.find((d) => d.key === restoreDraftKey);
+      if (targetDraft) {
+        const matchesExisting =
+          Boolean(targetDraft.postId) && targetDraft.postId === existingPost?.id;
+        const matchesNew = !targetDraft.postId && !postId;
+        if (matchesExisting || matchesNew) {
+          setTitle(targetDraft.title);
+          setSectionId(targetDraft.sectionId);
+          setSlug(targetDraft.slug);
+          setTagsText(targetDraft.tags.join(", "));
+          setExcerpt(targetDraft.excerpt);
+          setDraft(targetDraft.draft);
+          setContent(targetDraft.content);
+          setActiveLocalDraftKey(targetDraft.key);
+          setShowLocalDrafts(false);
+          loadedTargetRef.current = existingPost?.id || "__new__";
+          pushToast(`已载入本地暂存「${targetDraft.title}」`, "info");
+          const nextParams = new URLSearchParams(searchParams);
+          nextParams.delete("restoreDraft");
+          setSearchParams(nextParams, { replace: true });
+          return;
+        }
+        // Wait if postId exists in URL but posts haven't finished loading yet
+        if (targetDraft.postId && postId && !existingPost) {
+          return;
+        }
+      }
+    }
+
+    // 2. Normal target initialization when switching between posts or into new-post mode
+    const targetKey = existingPost?.id || (postId ? `__loading_${postId}` : "__new__");
+    if (loadedTargetRef.current === targetKey) return;
+
     if (existingPost) {
+      loadedTargetRef.current = existingPost.id;
       setTitle(existingPost.title);
       setSectionId(existingPost.sectionId);
       setSlug(existingPost.slug);
@@ -81,15 +123,35 @@ export const EditorPage: React.FC = () => {
       setExcerpt(existingPost.excerpt);
       setDraft(existingPost.draft);
       setContent(existingPost.content);
+      setActiveLocalDraftKey(null);
     } else if (!postId) {
+      loadedTargetRef.current = "__new__";
       const qSec = searchParams.get("section");
+      setTitle("");
+      setSlug("");
+      setTagsText("");
+      setExcerpt("");
+      setDraft(false);
+      setContent("");
+      setActiveLocalDraftKey(null);
       if (qSec && sections.some((s) => s.id === qSec)) {
         setSectionId(qSec);
-      } else if (sections.length > 0 && !sections.some((s) => s.id === sectionId)) {
-        setSectionId(sections[0].id);
+      } else if (sections.length > 0) {
+        setSectionId((prev) =>
+          sections.some((s) => s.id === prev) ? prev : sections[0].id
+        );
       }
     }
-  }, [existingPost, postId, searchParams, sections]);
+  }, [
+    existingPost,
+    postId,
+    restoreDraftKey,
+    localDrafts,
+    searchParams,
+    sections,
+    setSearchParams,
+    pushToast,
+  ]);
 
   if (!canWrite) {
     return (
@@ -183,6 +245,10 @@ export const EditorPage: React.FC = () => {
     setSaving(true);
     try {
       const saved = await savePost(postPayload);
+      if (activeLocalDraftKey) {
+        removeLocalDraft(activeLocalDraftKey);
+        setActiveLocalDraftKey(null);
+      }
       navigate(`/p/${encodeURIComponent(saved.id)}`);
     } catch (err) {
       pushToast(err instanceof Error ? err.message : String(err), "error");
@@ -192,7 +258,9 @@ export const EditorPage: React.FC = () => {
   };
 
   const handleSaveLocalOnly = () => {
-    const key = existingPost?.id ? `edit_${existingPost.id}` : `new_${Date.now()}`;
+    const key = existingPost?.id
+      ? `edit_${existingPost.id}`
+      : activeLocalDraftKey || `new_${Date.now()}`;
     const localItem: LocalDraft = {
       key,
       postId: existingPost?.id,
@@ -203,15 +271,76 @@ export const EditorPage: React.FC = () => {
         .split(/[,，]/)
         .map((t) => t.trim())
         .filter(Boolean),
-      draft: true,
+      draft,
       excerpt: excerpt.trim(),
       content,
       savedAt: new Date().toISOString(),
     };
+    setActiveLocalDraftKey(key);
     upsertLocalDraft(localItem);
   };
 
-  const restoreLocalDraft = (d: LocalDraft) => {
+  const isDirty = useMemo(() => {
+    const baseTitle = existingPost?.title || "";
+    const baseSectionId = existingPost?.sectionId || initialSectionId;
+    const baseSlug = existingPost?.slug || "";
+    const baseTags = existingPost?.tags.join(", ") || "";
+    const baseExcerpt = existingPost?.excerpt || "";
+    const baseDraft = existingPost?.draft ?? false;
+    const baseContent = existingPost?.content || "";
+    return (
+      title !== baseTitle ||
+      sectionId !== baseSectionId ||
+      slug !== baseSlug ||
+      tagsText !== baseTags ||
+      excerpt !== baseExcerpt ||
+      draft !== baseDraft ||
+      content !== baseContent
+    );
+  }, [
+    existingPost,
+    initialSectionId,
+    title,
+    sectionId,
+    slug,
+    tagsText,
+    excerpt,
+    draft,
+    content,
+  ]);
+
+  const executeRestoreLocalDraft = (d: LocalDraft) => {
+    // Guard against cross-article overwrite:
+    // If this local draft belongs to another post (or is a new-post draft while editing an existing post),
+    // switch the editor route to the draft's actual target before loading it.
+    if (d.postId && d.postId !== existingPost?.id) {
+      const targetExists = posts.some((p) => p.id === d.postId);
+      if (!targetExists) {
+        pushToast(
+          `原文章 (${d.postId}) 已不存在，将以新建文章载入该暂存`,
+          "info"
+        );
+        const detached: LocalDraft = { ...d, postId: undefined };
+        upsertLocalDraft(detached);
+        setShowLocalDrafts(false);
+        navigate(`/admin/editor?restoreDraft=${encodeURIComponent(d.key)}`);
+        return;
+      }
+      setShowLocalDrafts(false);
+      navigate(
+        `/admin/editor/${encodeURIComponent(d.postId)}?restoreDraft=${encodeURIComponent(
+          d.key
+        )}`
+      );
+      return;
+    }
+
+    if (!d.postId && existingPost) {
+      setShowLocalDrafts(false);
+      navigate(`/admin/editor?restoreDraft=${encodeURIComponent(d.key)}`);
+      return;
+    }
+
     setTitle(d.title);
     setSectionId(d.sectionId);
     setSlug(d.slug);
@@ -219,8 +348,17 @@ export const EditorPage: React.FC = () => {
     setExcerpt(d.excerpt);
     setDraft(d.draft);
     setContent(d.content);
+    setActiveLocalDraftKey(d.key);
     setShowLocalDrafts(false);
     pushToast(`已载入本地暂存「${d.title}」`, "info");
+  };
+
+  const restoreLocalDraft = (d: LocalDraft) => {
+    if (isDirty) {
+      setPendingRestoreDraft(d);
+      return;
+    }
+    executeRestoreLocalDraft(d);
   };
 
   const handleConfirmDelete = async () => {
@@ -321,6 +459,9 @@ export const EditorPage: React.FC = () => {
                   <div>
                     <span className="font-zato-body font-bold text-[var(--z-ink-strong)]">
                       {d.title}
+                    </span>
+                    <span className="font-zato-mono ml-2 border border-[var(--z-border-dim)] px-1.5 py-0.5 text-[10px] text-[var(--z-ice-bright)]">
+                      {d.postId ? `归属: ${d.postId}` : "新建草稿"}
                     </span>
                     <span className="font-zato-mono ml-3 text-[11px] text-[var(--z-ink-muted)]">
                       {new Date(d.savedAt).toLocaleString()}
@@ -622,6 +763,38 @@ export const EditorPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Unsaved Changes Guard before Restoring Another Local Draft */}
+      <ConfirmDialog
+        open={Boolean(pendingRestoreDraft)}
+        title="当前编辑尚未保存，确认载入该暂存？"
+        warningTag="UNSAVED // 未保存改动提醒"
+        confirmLabel="放弃当前改动并载入"
+        cancelLabel="返回继续编辑"
+        danger={false}
+        description={
+          pendingRestoreDraft && (
+            <div className="space-y-1.5">
+              <div>
+                当前页面存在未保存的修改。载入暂存「
+                <strong className="text-[var(--z-ink-strong)]">
+                  {pendingRestoreDraft.title}
+                </strong>
+                」将丢失当前未保存的内容。
+              </div>
+              <div className="text-xs text-[var(--z-ink-dim)]">
+                如需保留当前修改，请先点击取消并点击「暂存到本地」。
+              </div>
+            </div>
+          )
+        }
+        onConfirm={() => {
+          const target = pendingRestoreDraft;
+          setPendingRestoreDraft(null);
+          if (target) executeRestoreLocalDraft(target);
+        }}
+        onCancel={() => setPendingRestoreDraft(null)}
+      />
 
       {/* Mandatory Delete Confirmation Warning Modal */}
       <ConfirmDialog

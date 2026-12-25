@@ -45,7 +45,11 @@ export const PostListRow: React.FC<PostListRowProps> = ({
               DRAFT // 仅站长可见
             </span>
           )}
-          <span>{readMins} MIN READ</span>
+          {post.contentLoadError ? (
+            <span className="text-[var(--z-red-text)]">[正文加载异常]</span>
+          ) : (
+            <span>{readMins} MIN READ</span>
+          )}
         </div>
 
         {canWrite && (

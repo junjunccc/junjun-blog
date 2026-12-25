@@ -41,14 +41,14 @@ export const DitherRailBg: React.FC<DitherRailBgProps> = ({ themeMode }) => {
     };
 
     const isLight = themeMode === "light";
-    // Light mode: warm archival paper base (#f3f1eb) with subtle graphite stipple (#cbc7bc)
-    // Dark mode: pitch black base (#000000) with subtle monochrome stipple (#3e3e3e)
-    const bgR = isLight ? 243 : 0;
-    const bgG = isLight ? 241 : 0;
-    const bgB = isLight ? 235 : 0;
-    const dotR = isLight ? 196 : 62;
-    const dotG = isLight ? 192 : 62;
-    const dotB = isLight ? 182 : 62;
+    // Light mode: weathered archival paper base (#efede7) with subtle graphite stipple
+    // Dark mode: cold concrete night (#090b0d) with overcast steel stipple
+    const bgR = isLight ? 239 : 9;
+    const bgG = isLight ? 237 : 11;
+    const bgB = isLight ? 231 : 13;
+    const dotR = isLight ? 194 : 46;
+    const dotG = isLight ? 190 : 54;
+    const dotB = isLight ? 180 : 64;
 
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {

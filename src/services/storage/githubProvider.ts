@@ -1,7 +1,9 @@
 import type {
   AuthVaultFile,
   BlogState,
+  FriendLink,
   GitHubSession,
+  LinksFile,
   Post,
   Section,
   SectionsFile,
@@ -232,10 +234,24 @@ export class GitHubApiProvider implements BlogStorageProvider {
       (a, b) => a.order - b.order
     );
 
-    const [posts, works] = await Promise.all([
+    const linksPath = `${this.contentDir}/links.json`;
+    const [posts, works, linksRes] = await Promise.all([
       this.loadMarkdownDirectory(`${this.contentDir}/posts`, parseMarkdownPost),
       this.loadMarkdownDirectory(`${this.contentDir}/works`, parseMarkdownWork),
+      fetch(this.contentUrl(linksPath, true), {
+        headers: this.headers,
+        cache: "no-store",
+      }),
     ]);
+
+    let links: FriendLink[] = [];
+    if (linksRes.ok) {
+      const linksData = (await linksRes.json()) as GitHubContentItem;
+      const linksJson = JSON.parse(
+        base64ToUtf8(linksData.content || "")
+      ) as LinksFile;
+      links = [...(linksJson.links || [])].sort((a, b) => a.order - b.order);
+    }
 
     posts.sort(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -245,7 +261,7 @@ export class GitHubApiProvider implements BlogStorageProvider {
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
 
-    return { sections, posts, works };
+    return { sections, posts, works, links };
   }
 
   async saveSections(previous: Section[], next: Section[]): Promise<Section[]> {
@@ -374,6 +390,31 @@ export class GitHubApiProvider implements BlogStorageProvider {
       const errText = await res.text().catch(() => "");
       throw new Error(`删除作品失败 (${res.status}): ${errText}`);
     }
+  }
+
+  async saveLinks(next: FriendLink[]): Promise<FriendLink[]> {
+    const normalized = next.map((item, idx) => ({ ...item, order: idx + 1 }));
+    const linksPath = `${this.contentDir}/links.json`;
+    const sha = await this.getFileSha(linksPath);
+    const payload: LinksFile = { version: 1, links: normalized };
+
+    const res = await fetch(this.contentUrl(linksPath, false), {
+      method: "PUT",
+      headers: this.headers,
+      body: JSON.stringify({
+        message: `cms: update friend links (${normalized.length})`,
+        content: utf8ToBase64(JSON.stringify(payload, null, 2) + "\n"),
+        branch: this.session.branch,
+        ...(sha ? { sha } : {}),
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      throw new Error(`提交友链更新失败 (${res.status}): ${errText}`);
+    }
+
+    return normalized;
   }
 
   async uploadAsset(filename: string, base64: string): Promise<UploadedAsset> {

@@ -21,18 +21,13 @@ const THEME_OPTIONS: { id: ThemeMode; label: string }[] = [
   { id: "light", label: "浅色" },
 ];
 
-/**
- * Z.A.T.O. Main Menu authentic left rail:
- * Bare Courier + Songti typography floating directly over the 1-bit Bayer
- * dithered monochrome canvas & snowfall dust, with double-exposure hover
- * ghosting (mm_extra2.png) and a single crisp 1px vertical dividing line.
- */
 export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
   const location = useLocation();
   const {
     sections,
     visiblePosts,
     visibleWorks,
+    links,
     canWrite,
     isDevEnv,
     visitorPreview,
@@ -53,6 +48,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
 
   const isHome = location.pathname === "/";
   const isWorks = location.pathname.startsWith("/works");
+  const isLinks = location.pathname === "/links";
   const isSectionsMgr = location.pathname === "/admin/sections";
   const isNewPost = location.pathname === "/admin/editor";
   const isNewWork = location.pathname === "/admin/works/editor";
@@ -73,27 +69,34 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
       <SnowDustCanvas
         themeMode={themeMode}
         enabled={fxEnabled}
-        density={16}
-        className="opacity-70"
+        density={14}
+        className="opacity-65"
       />
 
-      {/* Top Stamp Identity (without "I Love the World..." subtitle) */}
-      <div className="relative z-10 border-b border-[var(--z-border-dim)] px-6 pt-7 pb-5">
+      {/* Top Stamp Identity with Favicon Portrait */}
+      <div className="relative z-10 border-b border-[var(--z-border-dim)] px-5 pt-6 pb-5">
         <Link
           to="/"
           onClick={onNavigate}
-          className="block text-[var(--z-ink-strong)] no-underline hover:text-[var(--z-gold)]"
+          className="flex items-center gap-3.5 text-[var(--z-ink-strong)] no-underline hover:text-[var(--z-gold)]"
         >
-          <div className="zato-wordmark zato-chroma text-2xl">
-            {SITE_CONFIG.title}
-          </div>
-          <div className="font-zato-mono mt-2 text-[10px] tracking-[0.18em] text-[var(--z-ink-dim)]">
-            {SITE_CONFIG.homeTitle}
+          <img
+            src="./favicon.jpg"
+            alt={SITE_CONFIG.author}
+            className="h-11 w-11 shrink-0 border border-[var(--z-border-mid)] object-cover"
+          />
+          <div className="min-w-0">
+            <div className="zato-wordmark zato-chroma text-xl">
+              {SITE_CONFIG.title}
+            </div>
+            <div className="font-zato-mono mt-1.5 truncate text-[10px] tracking-[0.16em] text-[var(--z-ink-dim)]">
+              // ARCHIVE
+            </div>
           </div>
         </Link>
-        <div className="font-zato-mono mt-3 flex items-center justify-between text-[10px] tracking-[0.14em] text-[var(--z-ink-muted)]">
-          <span>NODE // ARCHIVE</span>
-          <span className="text-[var(--z-red)]">REC ●</span>
+        <div className="font-zato-mono mt-3.5 flex items-center justify-between text-[10px] tracking-[0.14em] text-[var(--z-ink-muted)]">
+          <span>BLOK-04 // NIGHT</span>
+          <span className="doomer-rec-pulse text-[var(--z-red)]">REC ●</span>
         </div>
       </div>
 
@@ -115,7 +118,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
             </span>
           </Link>
 
-          {/* Standalone Portfolio Works (outside blog sections) */}
           <Link
             to="/works"
             onClick={onNavigate}
@@ -133,6 +135,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
               ) : null}
               ]
             </span>
+          </Link>
+
+          <Link
+            to="/links"
+            onClick={onNavigate}
+            className={`zato-menu-item font-zato-mono flex items-center justify-between border-l-2 py-1.5 pl-3 text-xs tracking-[0.14em] no-underline ${
+              isLinks
+                ? "border-[var(--z-gold)] font-bold text-[var(--z-gold)]"
+                : "border-transparent text-[var(--z-ink)] hover:border-[var(--z-border)] hover:text-[var(--z-ink-strong)]"
+            }`}
+          >
+            <span>LINKS // 友链</span>
+            <span className="text-[11px] opacity-75">[{links.length}]</span>
           </Link>
 
           <button
@@ -203,7 +218,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
           })}
         </ul>
 
-        {/* Owner Management Controls (Local Dev OR Online Password Logged-in) */}
+        {/* Owner Management Controls */}
         {canWrite && (
           <div className="mt-6 border-t border-[var(--z-border-dim)] pt-4">
             <div className="font-zato-mono mb-2 flex items-center justify-between pl-1 text-[10px] tracking-[0.16em] text-[var(--z-gold)]">

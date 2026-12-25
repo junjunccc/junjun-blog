@@ -1,152 +1,119 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { SITE_CONFIG } from "../../config/site.config";
 import { useBlog } from "../../context/BlogContext";
 import { SnowDustCanvas } from "./SnowDustCanvas";
+import { SignalWaveCanvas } from "./SignalWaveCanvas";
+import { PanelkaSkyline } from "./PanelkaSkyline";
 
 interface PvHeroStageProps {
   sectionCount: number;
   publishedCount: number;
   draftCount: number;
   workCount: number;
+  linkCount: number;
 }
 
+const CIPHER_CODE = "10 21 14 10 21 14 0 1 18 3 8 9 22 5";
+const CIPHER_DECODED = "J  U  N  J  U  N  //  A  R  C  H  I  V  E";
+
 /**
- * Z.A.T.O. PV final-frame inspired cinema masthead:
- * Gentle snowfall dust + crisp RGB-split title + 3-panel PV stippled triptych.
+ * Eastern European / Post-Soviet Doomer winter cinema masthead:
+ * Concrete Panelka apartment skyline + sparse sodium-lamp windows + drifting
+ * snow + flowing oscilloscope signal wave + clean cryptographic footer.
  */
 export const PvHeroStage: React.FC<PvHeroStageProps> = ({
   sectionCount,
   publishedCount,
   draftCount,
   workCount,
+  linkCount,
 }) => {
   const { themeMode, fxEnabled, canWrite } = useBlog();
+  const [cipherDecoded, setCipherDecoded] = useState(false);
 
   return (
     <section className="relative overflow-hidden border border-[var(--z-border)] bg-[var(--z-bg)]">
-      {/* Top telemetry bar */}
+      {/* Top architectural coordinate bar */}
       <div className="font-zato-mono flex flex-wrap items-center justify-between gap-2 border-b border-[var(--z-border-dim)] bg-[var(--z-surface)] px-4 py-2 text-[10px] tracking-[0.16em] text-[var(--z-ink-dim)]">
         <span>{SITE_CONFIG.tagline}</span>
         <span className="text-[var(--z-red)]">
           SECTORS: {String(sectionCount).padStart(2, "0")} // ENTRIES:{" "}
           {String(publishedCount).padStart(2, "0")}
           {canWrite && draftCount > 0 ? ` (+${draftCount})` : ""} // WORKS:{" "}
-          {String(workCount).padStart(2, "0")}
+          {String(workCount).padStart(2, "0")} // LINKS:{" "}
+          {String(linkCount).padStart(2, "0")}
         </span>
       </div>
 
-      {/* Main Split Cinema Frame */}
-      <div className="grid grid-cols-1 md:grid-cols-12">
-        {/* Left/Center Snowfall + Wordmark Stage */}
-        <div className="relative overflow-hidden px-6 py-9 sm:px-8 sm:py-11 md:col-span-8">
-          <SnowDustCanvas
-            themeMode={themeMode}
-            enabled={fxEnabled}
-            density={32}
-          />
+      {/* Main Post-Soviet Winter Panelka Cinema Stage */}
+      <div className="doomer-concrete-grid relative overflow-hidden px-6 py-10 sm:px-9 sm:py-12">
+        <PanelkaSkyline themeMode={themeMode} />
+        <SignalWaveCanvas themeMode={themeMode} enabled={fxEnabled} />
+        <SnowDustCanvas
+          themeMode={themeMode}
+          enabled={fxEnabled}
+          density={32}
+        />
 
-          <div className="relative z-10">
-            <div className="font-zato-mono mb-3 text-[11px] tracking-[0.2em] text-[var(--z-gold)]">
-              // REEL 01 · {SITE_CONFIG.author}
-            </div>
+        {/* Subtle solid-edge contrast mask behind typography (no blur) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              themeMode === "light"
+                ? "linear-gradient(90deg, rgba(239,237,231,0.92) 0%, rgba(239,237,231,0.72) 55%, rgba(239,237,231,0.18) 100%)"
+                : "linear-gradient(90deg, rgba(9,11,13,0.92) 0%, rgba(9,11,13,0.74) 55%, rgba(9,11,13,0.22) 100%)",
+          }}
+        />
 
-            <h1 className="zato-wordmark zato-chroma m-0 text-3xl text-[var(--z-ink-strong)] sm:text-4xl lg:text-[2.6rem]">
-              {SITE_CONFIG.homeTitle}
-            </h1>
-
-            <p className="font-zato-body mt-4 mb-0 max-w-xl text-base leading-relaxed text-[var(--z-ink-body)]">
-              {SITE_CONFIG.homeDescription}
-            </p>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link to="/works" className="zato-btn">
-                作品集 / WORKS ({workCount})
-              </Link>
-              {canWrite && (
-                <>
-                  <Link to="/admin/editor" className="zato-btn zato-btn-gold">
-                    + 新建文章
-                  </Link>
-                  <Link to="/admin/works/editor" className="zato-btn">
-                    + 新建作品
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Right: PV 00:43 / 00:49 Iconic 3-Panel Stippled Triptych */}
-        <div className="grid min-h-[132px] grid-cols-3 gap-2 border-t border-[var(--z-border)] bg-black p-2.5 md:col-span-4 md:border-t-0 md:border-l">
-          <div className="zato-triptych-amber zato-triptych-strip group relative flex flex-col items-center justify-between overflow-hidden p-2">
-            <div className="zato-grain-mask pointer-events-none absolute inset-0 opacity-80" />
-            <span className="font-zato-mono relative z-10 self-start text-[9px] font-bold tracking-widest opacity-80">
-              01
-            </span>
-            <svg
-              viewBox="0 0 40 40"
-              className="relative z-10 h-9 w-9 transition-transform duration-200 ease-out group-hover:-translate-y-1"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            >
-              <line x1="20" y1="4" x2="20" y2="36" />
-              <line x1="8" y1="20" x2="32" y2="20" />
-              <rect x="14" y="14" width="12" height="12" />
-            </svg>
-            <span className="font-zato-mono relative z-10 text-[8px] tracking-widest opacity-75">
-              AMBER
-            </span>
+        <div className="relative z-10 max-w-2xl">
+          <div className="font-zato-mono mb-3 flex flex-wrap items-center gap-3 text-[11px] tracking-[0.2em] text-[var(--z-gold)]">
+            <span>// BLOK-04 · {SITE_CONFIG.author}</span>
+            <span className="text-[var(--z-ink-muted)]">TEMP -04°C · OVERCAST</span>
           </div>
 
-          <div className="zato-triptych-sage zato-triptych-strip group relative flex flex-col items-center justify-between overflow-hidden p-2">
-            <div className="zato-grain-mask pointer-events-none absolute inset-0 opacity-80" />
-            <span className="font-zato-mono relative z-10 self-start text-[9px] font-bold tracking-widest opacity-80">
-              02
-            </span>
-            <svg
-              viewBox="0 0 40 40"
-              className="relative z-10 h-9 w-9 transition-transform duration-200 ease-out group-hover:scale-105"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            >
-              <circle cx="20" cy="20" r="12" />
-              <circle cx="20" cy="20" r="5" />
-              <line x1="20" y1="2" x2="20" y2="38" />
-            </svg>
-            <span className="font-zato-mono relative z-10 text-[8px] tracking-widest opacity-75">
-              SAGE
-            </span>
-          </div>
+          <h1 className="zato-wordmark zato-chroma m-0 text-3xl text-[var(--z-ink-strong)] sm:text-4xl lg:text-[2.75rem]">
+            {SITE_CONFIG.homeTitle}
+          </h1>
 
-          <div className="zato-triptych-violet zato-triptych-strip group relative flex flex-col items-center justify-between overflow-hidden p-2">
-            <div className="zato-grain-mask pointer-events-none absolute inset-0 opacity-80" />
-            <span className="font-zato-mono relative z-10 self-start text-[9px] font-bold tracking-widest opacity-80">
-              03
-            </span>
-            <svg
-              viewBox="0 0 40 40"
-              className="relative z-10 h-9 w-9 transition-transform duration-200 ease-out group-hover:-translate-y-1"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            >
-              <polyline points="4,26 12,14 20,24 28,10 36,22" />
-              <line x1="4" y1="32" x2="36" y2="32" />
-            </svg>
-            <span className="font-zato-mono relative z-10 text-[8px] tracking-widest opacity-75">
-              VIOLET
-            </span>
+          <p className="font-zato-body mt-4 mb-0 text-base leading-relaxed text-[var(--z-ink-body)]">
+            {SITE_CONFIG.homeDescription}
+          </p>
+
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            <Link to="/works" className="zato-btn">
+              作品集 / WORKS ({workCount})
+            </Link>
+            <Link to="/links" className="zato-btn">
+              友链 / LINKS ({linkCount})
+            </Link>
+            {canWrite && (
+              <>
+                <Link to="/admin/editor" className="zato-btn zato-btn-gold">
+                  + 新建文章
+                </Link>
+                <Link to="/admin/works/editor" className="zato-btn">
+                  + 新建作品
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Bottom film credit strip */}
-      <div className="font-zato-mono flex items-center justify-between border-t border-[var(--z-border-dim)] bg-[var(--z-surface)] px-4 py-1.5 text-[10px] tracking-[0.18em] text-[var(--z-ink-muted)]">
-        <span>{SITE_CONFIG.author} // ARCHIVE NODE</span>
-        <span>{SITE_CONFIG.copyrightYear} // SIGNAL_OK</span>
+      {/* Bottom numeric cipher / tape counter strip */}
+      <div className="font-zato-mono flex flex-wrap items-center justify-between gap-2 border-t border-[var(--z-border-dim)] bg-[var(--z-surface)] px-4 py-1.5 text-[10px] tracking-[0.16em] text-[var(--z-ink-muted)]">
+        <button
+          type="button"
+          onClick={() => setCipherDecoded((v) => !v)}
+          title="点击解码 / 编码数字密文"
+          className="cursor-pointer border-0 bg-transparent p-0 font-inherit tracking-[0.16em] text-[var(--z-ink-dim)] hover:text-[var(--z-gold)]"
+        >
+          {cipherDecoded ? CIPHER_DECODED : CIPHER_CODE}
+        </button>
+        <span>FREQ 104.2 // {SITE_CONFIG.copyrightYear} // SIGNAL_OK</span>
       </div>
     </section>
   );

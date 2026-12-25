@@ -2,107 +2,106 @@
 @import "katex/dist/katex.min.css";
 
 /* ==========================================================================
-   Z.A.T.O. // DESIGN SYSTEM TOKENS (DARK & LIGHT ARCHIVAL PAPER)
-   Strict Anti-AI-Slop Rules:
-   - Zero border-radius everywhere (sharp 90deg corners)
+   EASTERN EUROPEAN / POST-SOVIET DOOMER ARCHIVE TOKENS
+   - Zero border-radius everywhere (sharp 90deg brutalist corners)
    - Zero backdrop-filter / glassmorphism / soft shadows / neon gradients
-   - Solid high-contrast surfaces + crisp 1px hairlines
+   - Overcast winter concrete charcoal + sodium-vapor amber + frost slate blue
    ========================================================================== */
 
 :root,
 html[data-theme="dark"] {
-  --z-bg: #000000;
-  --z-surface: #0a0a0a;
-  --z-surface-2: #121212;
-  --z-surface-3: #1a1a1a;
-  --z-surface-hover: #0e1217;
-  --z-input-bg: #050505;
-  --z-scrim: rgba(0, 0, 0, 0.85);
+  --z-bg: #090b0d;
+  --z-surface: #101317;
+  --z-surface-2: #171b21;
+  --z-surface-3: #1f242c;
+  --z-surface-hover: #131922;
+  --z-input-bg: #0c0f13;
+  --z-scrim: rgba(7, 9, 11, 0.86);
 
-  --z-border: #e4e4e4;
-  --z-border-mid: #4a4a4a;
-  --z-border-dim: #262626;
-  --z-border-subtle: #1f1f1f;
+  --z-border: #d7dce2;
+  --z-border-mid: #4a525d;
+  --z-border-dim: #222830;
+  --z-border-subtle: #1a2027;
 
-  --z-ink-strong: #ffffff;
-  --z-ink: #ececec;
-  --z-ink-body: #b8b8b8;
-  --z-ink-dim: #9a9a9a;
-  --z-ink-muted: #666666;
-  --z-ink-on-strong: #000000;
+  --z-ink-strong: #f2f4f7;
+  --z-ink: #dfe3e8;
+  --z-ink-body: #b4bcc6;
+  --z-ink-dim: #8b949e;
+  --z-ink-muted: #5d6670;
+  --z-ink-on-strong: #090b0d;
 
-  /* Authentic palette extracted from Z.A.T.O. gui.rpyc & PV */
-  --z-gold: #DEC17E;
-  --z-gold-ink: #000000;
-  --z-ice: #5b7a99;
-  --z-ice-deep: #3d5166;
-  --z-ice-bright: #8fb4d9;
-  --z-red: #c94040;
-  --z-red-hover: #e04f4f;
-  --z-red-dark: #2a0d0d;
-  --z-red-text: #f08080;
+  /* Post-Soviet Doomer accents: Sodium-vapor lamp amber, winter overcast blue, enamel rust red */
+  --z-gold: #d9a75c;
+  --z-gold-ink: #0a0c0e;
+  --z-ice: #5f7f9e;
+  --z-ice-deep: #3a5066;
+  --z-ice-bright: #95b5d4;
+  --z-red: #bf4242;
+  --z-red-hover: #d45252;
+  --z-red-dark: #281113;
+  --z-red-text: #e88282;
   --z-red-ink: #ffffff;
-  --z-telemetry: #5a2626;
+  --z-telemetry: #613235;
 
-  --z-code-bg: #07080a;
-  --z-code-header: #111316;
-  --z-quote-bg: #0b0d10;
-  --z-quote-border: #1c2229;
-  --z-quote-ink: #c8d2dc;
-  --z-inline-code-bg: #151515;
-  --z-inline-code-border: #2b2b2b;
-  --z-fx-line: rgba(255, 255, 255, 0.022);
-  --z-scroll-track: #050505;
-  --z-scroll-thumb: #3a3a3a;
+  --z-code-bg: #0b0e12;
+  --z-code-header: #13171d;
+  --z-quote-bg: #0e1318;
+  --z-quote-border: #202a34;
+  --z-quote-ink: #c2ccd6;
+  --z-inline-code-bg: #161b21;
+  --z-inline-code-border: #2b333d;
+  --z-fx-line: rgba(255, 255, 255, 0.018);
+  --z-scroll-track: #0c0f13;
+  --z-scroll-thumb: #39414a;
 
   --font-mono: "Courier New", Courier, "ZatoBoyaCour", monospace;
   --font-body: "ZatoKinghwa", "Songti SC", "SimSun", serif;
 }
 
 html[data-theme="light"] {
-  --z-bg: #f3f1eb;
-  --z-surface: #eae7df;
-  --z-surface-2: #e1ddd3;
-  --z-surface-3: #d7d3c8;
-  --z-surface-hover: #e3e7ec;
-  --z-input-bg: #faf9f5;
-  --z-scrim: rgba(16, 16, 16, 0.72);
+  --z-bg: #efede7;
+  --z-surface: #e6e3db;
+  --z-surface-2: #dcd8ce;
+  --z-surface-3: #d2cdc1;
+  --z-surface-hover: #dfe4ea;
+  --z-input-bg: #f8f6f1;
+  --z-scrim: rgba(14, 17, 20, 0.72);
 
-  --z-border: #181818;
-  --z-border-mid: #7c786e;
-  --z-border-dim: #cac6ba;
-  --z-border-subtle: #d6d2c7;
+  --z-border: #1b1e22;
+  --z-border-mid: #74787e;
+  --z-border-dim: #c6c2b7;
+  --z-border-subtle: #d3cfc4;
 
-  --z-ink-strong: #0d0d0d;
-  --z-ink: #1e1e1e;
-  --z-ink-body: #3e3c37;
-  --z-ink-dim: #5c5850;
-  --z-ink-muted: #7f7b71;
-  --z-ink-on-strong: #f3f1eb;
+  --z-ink-strong: #101214;
+  --z-ink: #202428;
+  --z-ink-body: #3d4247;
+  --z-ink-dim: #5c6166;
+  --z-ink-muted: #7c8085;
+  --z-ink-on-strong: #efede7;
 
-  /* Vintage letterpress / archival stamp palette on paper */
-  --z-gold: #8c6920;
-  --z-gold-ink: #faf8f2;
-  --z-ice: #3d5a78;
-  --z-ice-deep: #2b435c;
-  --z-ice-bright: #2c4c6b;
-  --z-red: #b32828;
-  --z-red-hover: #961e1e;
-  --z-red-dark: #f4dfdf;
-  --z-red-text: #9c1f1f;
+  /* Archival samizdat paper + oxidized brass + slate blue + stamp crimson */
+  --z-gold: #8c631c;
+  --z-gold-ink: #f8f6f0;
+  --z-ice: #3a5672;
+  --z-ice-deep: #284057;
+  --z-ice-bright: #2a4968;
+  --z-red: #a82b2b;
+  --z-red-hover: #8f2020;
+  --z-red-dark: #f2dfdf;
+  --z-red-text: #941f1f;
   --z-red-ink: #ffffff;
-  --z-telemetry: #b58d8d;
+  --z-telemetry: #ac8787;
 
-  --z-code-bg: #ebe8e0;
-  --z-code-header: #e0ddd3;
-  --z-quote-bg: #e7ebef;
-  --z-quote-border: #c5ced6;
-  --z-quote-ink: #273442;
-  --z-inline-code-bg: #e4e0d6;
-  --z-inline-code-border: #c6c1b5;
-  --z-fx-line: rgba(0, 0, 0, 0.026);
-  --z-scroll-track: #eae7df;
-  --z-scroll-thumb: #a6a297;
+  --z-code-bg: #e7e4dc;
+  --z-code-header: #dcd8ce;
+  --z-quote-bg: #e3e8ed;
+  --z-quote-border: #c1cbd4;
+  --z-quote-ink: #263340;
+  --z-inline-code-bg: #e1ddd3;
+  --z-inline-code-border: #c3bfb3;
+  --z-fx-line: rgba(0, 0, 0, 0.022);
+  --z-scroll-track: #e6e3db;
+  --z-scroll-thumb: #9fa2a6;
 }
 
 html[data-font="kinghwa"] {
@@ -141,7 +140,7 @@ body {
   color: var(--z-gold-ink);
 }
 
-/* Sharp monochrome scrollbars */
+/* Sharp concrete/steel scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -168,7 +167,7 @@ body {
   font-family: var(--font-body);
 }
 
-/* Z.A.T.O. gui/frame.png inspired stark box */
+/* Stark brutalist 1px bordered container */
 .zato-frame {
   background-color: var(--z-bg);
   border: 1px solid var(--z-border);
@@ -193,7 +192,7 @@ body {
   color: var(--z-ink);
   border: 1px solid var(--z-border-mid);
   cursor: pointer;
-  transition: background-color 80ms linear, color 80ms linear, border-color 80ms linear;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -252,13 +251,14 @@ body {
   font-family: var(--font-mono);
   font-size: 0.875rem;
   outline: none;
+  transition: border-color 140ms ease;
 }
 
 .zato-input:focus {
   border-color: var(--z-gold);
 }
 
-/* Optional lightweight PV film grain + scanline layer (pure flat overlay, zero blur) */
+/* Optional subtle analog scanline layer */
 .zato-fx-layer {
   position: fixed;
   inset: 0;
@@ -279,7 +279,7 @@ html[data-fx="on"] .zato-fx-layer {
     );
 }
 
-/* Vertical PV telemetry annotation */
+/* Vertical edge telemetry annotation */
 .zato-telemetry-vertical {
   writing-mode: vertical-rl;
   text-orientation: mixed;
@@ -289,10 +289,10 @@ html[data-fx="on"] .zato-fx-layer {
   user-select: none;
 }
 
-/* Stamp-like crisp title accent inspired by images/logo/zatotitle.png */
+/* Stamped brutalist wordmark */
 .zato-wordmark {
   font-family: var(--font-mono);
   font-weight: 700;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.2em;
   line-height: 1;
 }

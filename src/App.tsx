@@ -11,6 +11,7 @@ import { PostPage } from "./pages/PostPage";
 import { WorksPage } from "./pages/WorksPage";
 import { WorkDetailPage } from "./pages/WorkDetailPage";
 import { WorkEditorPage } from "./pages/WorkEditorPage";
+import { LinksPage } from "./pages/LinksPage";
 import { SectionManagerPage } from "./pages/SectionManagerPage";
 import { EditorPage } from "./pages/EditorPage";
 
@@ -23,6 +24,7 @@ export const App: React.FC = () => {
             <Route path="/" element={<HomePage />} />
             <Route path="/works" element={<WorksPage />} />
             <Route path="/works/:workId" element={<WorkDetailPage />} />
+            <Route path="/links" element={<LinksPage />} />
             <Route path="/s/:slug" element={<SectionPage />} />
             <Route path="/p/:postId" element={<PostPage />} />
             <Route path="/admin/sections" element={<SectionManagerPage />} />

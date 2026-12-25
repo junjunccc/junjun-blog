@@ -171,6 +171,7 @@ export function parseWorkFrontmatterFile(rawMarkdown, fileName) {
 
 export function buildPublicManifest(contentDir, outputDir) {
   const sectionsPath = path.join(contentDir, "sections.json");
+  const linksPath = path.join(contentDir, "links.json");
   const postsDir = path.join(contentDir, "posts");
   const worksDir = path.join(contentDir, "works");
   const assetsDir = path.join(contentDir, "assets");
@@ -244,11 +245,20 @@ export function buildPublicManifest(contentDir, outputDir) {
     }
   }
 
+  let links = [];
+  if (fs.existsSync(linksPath)) {
+    const linksFile = JSON.parse(fs.readFileSync(linksPath, "utf8"));
+    links = [...(linksFile.links || [])].sort(
+      (a, b) => (a.order ?? 0) - (b.order ?? 0)
+    );
+  }
+
   const manifest = {
     generatedAt: new Date().toISOString(),
     sections,
     posts: publishedPosts,
     works: publishedWorks,
+    links,
   };
 
   fs.writeFileSync(
@@ -270,6 +280,6 @@ if (isMain) {
   const outputDir = path.join(rootDir, "public", "generated");
   const manifest = buildPublicManifest(contentDir, outputDir);
   console.log(
-    `[build-manifest] Generated ${manifest.sections.length} sections, ${manifest.posts.length} public posts, ${manifest.works.length} public works -> ${outputDir}`
+    `[build-manifest] Generated ${manifest.sections.length} sections, ${manifest.posts.length} public posts, ${manifest.works.length} public works, ${manifest.links.length} links -> ${outputDir}`
   );
 }

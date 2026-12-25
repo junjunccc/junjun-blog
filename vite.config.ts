@@ -11,6 +11,8 @@ export default defineConfig({
       ignored: [
         "**/ZATO_PV.webm",
         "**/Z.A.T.O.  I Love the World and Everything In It/**",
+        "**/zato2.jpg",
+        "**/cnblogs_blog_*.zip",
       ],
     },
   },

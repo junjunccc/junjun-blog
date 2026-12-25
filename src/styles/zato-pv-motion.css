@@ -1,7 +1,9 @@
 /* ==========================================================================
-   Z.A.T.O. // REFINED INTERACTION MOTION SYSTEM
-   Crisp exponential ease-out choreography: zero rounded corners, zero blur,
-   smooth tactile micro-interactions without jarring flashes or black bars.
+   EASTERN EUROPEAN / POST-SOVIET DOOMER MOTION SYSTEM
+   Restrained, melancholic, tactile precision motion:
+   - Zero rounded corners, zero glassmorphism, zero jarring black bars
+   - Subtle concrete blueprint grid, viewfinder corner registration ticks,
+     slow nocturnal tape-deck pulse, and clean 200ms exponential transitions.
    ========================================================================== */
 
 :root {
@@ -17,17 +19,46 @@ footer {
   transition: background-color 180ms ease, border-color 180ms ease, color 160ms ease;
 }
 
-/* Subtle static chromatic aberration on primary display title */
+/* Subtle static chromatic aberration on display titles */
 .zato-chroma {
   text-shadow:
-    -1.2px 0 0 rgba(70, 215, 255, 0.5),
-    1.2px 0 0 rgba(235, 65, 85, 0.5);
+    -1.2px 0 0 rgba(96, 175, 224, 0.48),
+    1.2px 0 0 rgba(210, 68, 76, 0.48);
 }
 
 html[data-theme="light"] .zato-chroma {
   text-shadow:
-    -1px 0 0 rgba(35, 115, 155, 0.32),
-    1px 0 0 rgba(180, 42, 42, 0.32);
+    -1px 0 0 rgba(42, 95, 138, 0.3),
+    1px 0 0 rgba(168, 43, 43, 0.3);
+}
+
+/* Faint architectural brutalist prefab concrete grid */
+.doomer-concrete-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+html[data-theme="light"] .doomer-concrete-grid {
+  background-image:
+    linear-gradient(to right, rgba(20, 24, 28, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 24, 28, 0.04) 1px, transparent 1px);
+}
+
+/* Melancholic nocturnal tape-deck REC indicator pulse */
+@keyframes doomer-rec-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.28;
+  }
+}
+
+html[data-fx="on"] .doomer-rec-pulse {
+  animation: doomer-rec-breathe 3.2s ease-in-out infinite;
 }
 
 /* 2px top route-change hairline sweep */
@@ -56,14 +87,14 @@ html[data-theme="light"] .zato-chroma {
   transform-origin: left center;
   z-index: 70;
   pointer-events: none;
-  animation: zato-route-sweep 320ms var(--z-ease) forwards;
+  animation: zato-route-sweep 300ms var(--z-ease) forwards;
 }
 
 /* Clean, refined page entrance on route change */
 @keyframes zato-page-enter {
   0% {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(7px);
   }
   100% {
     opacity: 1;
@@ -89,7 +120,7 @@ html[data-fx="on"] .zato-backdrop-fade {
   animation: zato-backdrop-in 150ms ease-out;
 }
 
-/* Crisp precision modal open (subtle lift + tiny scale, zero distortion) */
+/* Crisp precision modal open */
 @keyframes zato-modal-in {
   0% {
     opacity: 0;
@@ -121,8 +152,9 @@ html[data-fx="on"] .zato-toast-enter {
   animation: zato-toast-in 200ms var(--z-ease);
 }
 
-/* Sidebar frameless link smooth micro-glide */
+/* Sidebar frameless link smooth micro-glide + hover underline */
 .zato-menu-item {
+  position: relative;
   transition:
     color 150ms var(--z-ease),
     border-color 150ms var(--z-ease),
@@ -130,8 +162,27 @@ html[data-fx="on"] .zato-toast-enter {
     background-color 150ms ease;
 }
 
+.zato-menu-item::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.25rem;
+  bottom: 2px;
+  height: 1px;
+  background-color: currentColor;
+  opacity: 0.42;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 180ms var(--z-ease);
+  pointer-events: none;
+}
+
 html[data-fx="on"] .zato-menu-item:hover {
   transform: translateX(3px);
+}
+
+html[data-fx="on"] .zato-menu-item:hover::after {
+  transform: scaleX(1);
 }
 
 /* Card hover subtle precision lift */
@@ -146,37 +197,42 @@ html[data-fx="on"] .zato-card-snap:hover {
   transform: translateY(-2px);
 }
 
-/* PV 00:43 / 00:49 iconic 3-panel stippled chromatic wash */
-.zato-triptych-amber {
-  background-color: #d6a44e;
-  color: #161108;
+/* Soviet schematic / cassette J-card corner registration brackets on hover */
+.doomer-corner-box {
+  position: relative;
 }
 
-.zato-triptych-sage {
-  background-color: #8ea868;
-  color: #10160a;
+.doomer-corner-box::before,
+.doomer-corner-box::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease, transform 180ms var(--z-ease);
 }
 
-.zato-triptych-violet {
-  background-color: #9e65ab;
-  color: #180c1c;
+.doomer-corner-box::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--z-gold);
+  border-left: 2px solid var(--z-gold);
+  transform: translate(3px, 3px);
 }
 
-.zato-triptych-strip {
-  transition: filter 180ms ease, transform 200ms var(--z-ease);
+.doomer-corner-box::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 2px solid var(--z-gold);
+  border-bottom: 2px solid var(--z-gold);
+  transform: translate(-3px, -3px);
 }
 
-html[data-fx="on"] .zato-triptych-strip:hover {
-  filter: brightness(1.07);
-}
-
-/* Crisp static stipple film-grain texture (no jitter) */
-.zato-grain-mask {
-  background-image:
-    radial-gradient(rgba(0, 0, 0, 0.3) 0.75px, transparent 0.75px),
-    radial-gradient(rgba(255, 255, 255, 0.16) 0.75px, transparent 0.75px);
-  background-size: 4px 4px, 6px 6px;
-  background-position: 0 0, 2px 2px;
+.doomer-corner-box:hover::before,
+.doomer-corner-box:hover::after {
+  opacity: 1;
+  transform: translate(0, 0);
 }
 
 /* Respect OS reduced-motion preference */

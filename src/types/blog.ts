@@ -58,10 +58,26 @@ export interface Work extends WorkMeta {
   content: string;
 }
 
+export interface FriendLink {
+  id: string;
+  name: string;
+  url: string;
+  avatar: string;
+  description: string;
+  tag: string;
+  order: number;
+}
+
+export interface LinksFile {
+  version: number;
+  links: FriendLink[];
+}
+
 export interface BlogState {
   sections: Section[];
   posts: Post[];
   works: Work[];
+  links: FriendLink[];
 }
 
 export interface PublicManifest {
@@ -69,6 +85,7 @@ export interface PublicManifest {
   sections: Section[];
   posts: PostMeta[];
   works: WorkMeta[];
+  links: FriendLink[];
 }
 
 export interface LocalDraft {

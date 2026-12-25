@@ -17,6 +17,7 @@ export const HomePage: React.FC = () => {
     sections,
     visiblePosts,
     visibleWorks,
+    links,
     loading,
     error,
     canWrite,
@@ -103,6 +104,7 @@ export const HomePage: React.FC = () => {
         publishedCount={publishedCount}
         draftCount={draftCount}
         workCount={visibleWorks.filter((w) => !w.draft).length}
+        linkCount={links.length}
       />
 
       {/* 01 // Sector Matrix */}
@@ -124,7 +126,7 @@ export const HomePage: React.FC = () => {
               <Link
                 key={sec.id}
                 to={`/s/${encodeURIComponent(sec.slug)}`}
-                className="zato-card-snap group block border border-[var(--z-border-dim)] bg-[var(--z-bg)] p-4 no-underline hover:border-[var(--z-gold)] hover:bg-[var(--z-surface-hover)]"
+                className="doomer-corner-box zato-card-snap group block border border-[var(--z-border-dim)] bg-[var(--z-bg)] p-4 no-underline hover:border-[var(--z-gold)] hover:bg-[var(--z-surface-hover)]"
               >
                 <div className="font-zato-mono flex items-center justify-between text-[11px] text-[var(--z-ink-muted)]">
                   <span className="text-[var(--z-gold)]">SECTOR {sec.code}</span>
@@ -176,7 +178,7 @@ export const HomePage: React.FC = () => {
             {homeWorks.map((work) => (
               <article
                 key={work.id}
-                className="zato-card-snap group flex flex-col border border-[var(--z-border-dim)] bg-[var(--z-bg)] hover:border-[var(--z-border)]"
+                className="doomer-corner-box zato-card-snap group flex flex-col border border-[var(--z-border-dim)] bg-[var(--z-bg)] hover:border-[var(--z-border)]"
               >
                 {work.coverImage && (
                   <Link

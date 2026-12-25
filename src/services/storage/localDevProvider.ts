@@ -1,6 +1,7 @@
 import type {
   AuthVaultFile,
   BlogState,
+  FriendLink,
   LocalGitStatus,
   Post,
   Section,
@@ -68,6 +69,14 @@ export class LocalDevProvider implements BlogStorageProvider {
       `/__local_cms/works/${encodeURIComponent(work.fileName)}`,
       { method: "DELETE" }
     );
+  }
+
+  async saveLinks(next: FriendLink[]): Promise<FriendLink[]> {
+    const res = await requestJson<{ links: FriendLink[] }>("/__local_cms/links", {
+      method: "PUT",
+      body: JSON.stringify({ links: next }),
+    });
+    return res.links;
   }
 
   async uploadAsset(filename: string, base64: string): Promise<UploadedAsset> {

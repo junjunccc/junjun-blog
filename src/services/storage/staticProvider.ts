@@ -1,5 +1,6 @@
 import type {
   BlogState,
+  FriendLink,
   Post,
   PublicManifest,
   Section,
@@ -61,7 +62,9 @@ export class StaticReadProvider implements BlogStorageProvider {
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
 
-    return { sections, posts, works };
+    const links = [...(manifest.links || [])].sort((a, b) => a.order - b.order);
+
+    return { sections, posts, works, links };
   }
 
   async saveSections(_previous: Section[], _next: Section[]): Promise<Section[]> {
@@ -82,6 +85,10 @@ export class StaticReadProvider implements BlogStorageProvider {
 
   async deleteWork(_work: Work): Promise<void> {
     throw new Error("只读模式下无法删除作品，请先登录。");
+  }
+
+  async saveLinks(_next: FriendLink[]): Promise<FriendLink[]> {
+    throw new Error("只读模式下无法修改友链，请先登录。");
   }
 
   async uploadAsset(_filename: string, _base64: string): Promise<UploadedAsset> {

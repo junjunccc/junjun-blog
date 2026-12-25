@@ -9,6 +9,7 @@ import React, {
 import { SITE_CONFIG } from "../config/site.config";
 import type {
   FontMode,
+  FriendLink,
   GitHubSession,
   LocalDraft,
   LocalGitStatus,
@@ -55,6 +56,7 @@ interface BlogContextValue {
   visiblePosts: Post[];
   works: Work[];
   visibleWorks: Work[];
+  links: FriendLink[];
   loading: boolean;
   error: string | null;
   storageMode: StorageMode;
@@ -84,6 +86,7 @@ interface BlogContextValue {
   deletePost: (post: Post) => Promise<void>;
   saveWork: (work: Work) => Promise<Work>;
   deleteWork: (work: Work) => Promise<void>;
+  saveLinks: (nextLinks: FriendLink[]) => Promise<void>;
   uploadAsset: (filename: string, base64: string) => Promise<UploadedAsset>;
   resolveAssetUrl: (src: string) => string;
   toasts: ToastMessage[];
@@ -153,6 +156,7 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
   const [sections, setSections] = useState<Section[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
   const [works, setWorks] = useState<Work[]>([]);
+  const [links, setLinks] = useState<FriendLink[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [gitStatus, setGitStatus] = useState<LocalGitStatus | null>(null);
@@ -261,6 +265,7 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
       setSections(state.sections);
       setPosts(state.posts);
       setWorks(state.works || []);
+      setLinks(state.links || []);
       if (isDevEnv) {
         void refreshGitStatus();
       }
@@ -402,6 +407,19 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
     [effectiveCanWrite, provider, pushToast, refreshGitStatus]
   );
 
+  const saveLinks = useCallback(
+    async (nextLinks: FriendLink[]) => {
+      if (!effectiveCanWrite) {
+        throw new Error("当前为只读模式，无法修改友链。");
+      }
+      const saved = await provider.saveLinks(nextLinks);
+      setLinks(saved);
+      void refreshGitStatus();
+      pushToast("友链列表已保存", "success");
+    },
+    [effectiveCanWrite, provider, pushToast, refreshGitStatus]
+  );
+
   const uploadAsset = useCallback(
     async (filename: string, base64: string) => {
       if (!effectiveCanWrite) {
@@ -450,6 +468,7 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
     visiblePosts,
     works,
     visibleWorks,
+    links,
     loading,
     error,
     storageMode: provider.mode,
@@ -479,6 +498,7 @@ export const BlogProvider: React.FC<{ children: React.ReactNode }> = ({
     deletePost,
     saveWork,
     deleteWork,
+    saveLinks,
     uploadAsset,
     resolveAssetUrl,
     toasts,

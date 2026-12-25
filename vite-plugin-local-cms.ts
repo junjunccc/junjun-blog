@@ -6,7 +6,15 @@ import type { Plugin } from "vite";
 import { parseMarkdownPost, serializeMarkdownPost } from "./src/utils/frontmatter";
 import { parseMarkdownWork, serializeMarkdownWork } from "./src/utils/workFrontmatter";
 import { assertSectionUpdateSafe } from "./src/utils/sectionGuard";
-import type { AuthVaultFile, Post, Section, SectionsFile, Work } from "./src/types/blog";
+import type {
+  AuthVaultFile,
+  FriendLink,
+  LinksFile,
+  Post,
+  Section,
+  SectionsFile,
+  Work,
+} from "./src/types/blog";
 
 const MIME_MAP: Record<string, string> = {
   ".png": "image/png",
@@ -93,6 +101,7 @@ export function localCmsPlugin(): Plugin {
       const rootDir = server.config.root;
       const contentDir = path.join(rootDir, "content");
       const sectionsPath = path.join(contentDir, "sections.json");
+      const linksPath = path.join(contentDir, "links.json");
       const postsDir = path.join(contentDir, "posts");
       const worksDir = path.join(contentDir, "works");
       const assetsDir = path.join(contentDir, "assets");
@@ -108,6 +117,13 @@ export function localCmsPlugin(): Plugin {
         if (!fs.existsSync(sectionsPath)) return [];
         const parsed = JSON.parse(fs.readFileSync(sectionsPath, "utf8")) as SectionsFile;
         return [...(parsed.sections || [])].sort((a, b) => a.order - b.order);
+      };
+
+      const readLinks = (): FriendLink[] => {
+        ensureDirs();
+        if (!fs.existsSync(linksPath)) return [];
+        const parsed = JSON.parse(fs.readFileSync(linksPath, "utf8")) as LinksFile;
+        return [...(parsed.links || [])].sort((a, b) => a.order - b.order);
       };
 
       const readAllPosts = (): Post[] => {
@@ -158,7 +174,20 @@ export function localCmsPlugin(): Plugin {
               sections: readSections(),
               posts: readAllPosts(),
               works: readAllWorks(),
+              links: readLinks(),
             });
+            return;
+          }
+
+          if (method === "PUT" && pathname === "/__local_cms/links") {
+            const body = await readJsonBody<{ links: FriendLink[] }>(req);
+            const normalized = (body.links || []).map((item, idx) => ({
+              ...item,
+              order: idx + 1,
+            }));
+            const payload: LinksFile = { version: 1, links: normalized };
+            fs.writeFileSync(linksPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
+            sendJson(res, 200, { links: normalized });
             return;
           }
 

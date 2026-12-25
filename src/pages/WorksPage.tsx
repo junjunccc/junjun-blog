@@ -170,7 +170,7 @@ export const WorksPage: React.FC = () => {
           {filteredWorks.map((work) => (
             <article
               key={work.id}
-              className="zato-card-snap group flex flex-col border border-[var(--z-border-dim)] bg-[var(--z-bg)] transition-colors duration-75 hover:border-[var(--z-border)]"
+              className="doomer-corner-box zato-card-snap group flex flex-col border border-[var(--z-border-dim)] bg-[var(--z-bg)] transition-colors duration-75 hover:border-[var(--z-border)]"
             >
               {work.coverImage && (
                 <Link

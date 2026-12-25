@@ -28,7 +28,7 @@ export const PostListRow: React.FC<PostListRowProps> = ({
   const readMins = estimateReadingMinutes(post.content);
 
   return (
-    <article className="group border border-[var(--z-border-dim)] bg-[var(--z-bg)] p-5 transition-colors duration-75 hover:border-[var(--z-border)] hover:bg-[var(--z-surface)]">
+    <article className="zato-card-snap group border border-[var(--z-border-dim)] border-l-2 border-l-[var(--z-ice)] bg-[var(--z-bg)] p-5 hover:border-[var(--z-border)] hover:border-l-[var(--z-gold)] hover:bg-[var(--z-surface)]">
       <div className="font-zato-mono mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--z-ink-dim)]">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="text-[var(--z-gold)]">{formatDateShort(post.createdAt)}</span>

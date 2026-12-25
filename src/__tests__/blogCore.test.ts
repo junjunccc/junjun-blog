@@ -210,6 +210,58 @@ describe("buildPublicManifest", () => {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
+
+  it("includes sorted friend links from content/links.json in generated manifest", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "blog-links-test-"));
+    try {
+      const contentDir = path.join(tmp, "content");
+      const outDir = path.join(tmp, "out");
+      fs.mkdirSync(contentDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(contentDir, "sections.json"),
+        JSON.stringify({ version: 1, sections: SAMPLE_SECTIONS }),
+        "utf8"
+      );
+      fs.writeFileSync(
+        path.join(contentDir, "links.json"),
+        JSON.stringify({
+          version: 1,
+          links: [
+            {
+              id: "link_b",
+              name: "Beta",
+              url: "https://beta.example.com",
+              avatar: "",
+              description: "Second",
+              tag: "OS",
+              order: 2,
+              createdAt: "2026-12-25T10:00:00Z",
+            },
+            {
+              id: "link_a",
+              name: "Alpha",
+              url: "https://alpha.example.com",
+              avatar: "",
+              description: "First",
+              tag: "OI",
+              order: 1,
+              createdAt: "2026-12-25T09:00:00Z",
+            },
+          ],
+        }),
+        "utf8"
+      );
+
+      const manifest = buildPublicManifest(contentDir, outDir);
+      expect(manifest.links).toHaveLength(2);
+      expect(manifest.links.map((l: { id: string }) => l.id)).toEqual([
+        "link_a",
+        "link_b",
+      ]);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("cryptoVault (PBKDF2 + AES-256-GCM password login)", () => {

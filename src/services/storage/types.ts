@@ -1,5 +1,6 @@
 import type {
   BlogState,
+  FriendLink,
   Post,
   Section,
   StorageMode,
@@ -16,6 +17,7 @@ export interface BlogStorageProvider {
   deletePost(post: Post): Promise<void>;
   saveWork(work: Work): Promise<Work>;
   deleteWork(work: Work): Promise<void>;
+  saveLinks(next: FriendLink[]): Promise<FriendLink[]>;
   uploadAsset(filename: string, base64: string): Promise<UploadedAsset>;
   resolveAssetUrl(src: string): string;
 }

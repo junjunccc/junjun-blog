@@ -18,7 +18,7 @@ export const SITE_CONFIG: SiteConfig = {
   homeTitle: "JUNJUN // ARCHIVE",
   homeDescription: "君君的个人博客 —— 存放技术笔记、学习记录与一些日常随想。",
   siteUrl: "https://junjun-blog-7y4.pages.dev/",
-  tagline: "NIGHT ARCHIVE // PERSONAL TECHNICAL & ESSAY TERMINAL",
+  tagline: "ARCHIVE // PERSONAL TECHNICAL & ESSAY TERMINAL",
   author: "JUNJUN",
   copyrightYear: "2026",
   defaultFont: "kinghwa",

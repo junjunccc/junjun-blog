@@ -6,6 +6,11 @@ import { SnowDustCanvas } from "./SnowDustCanvas";
 import { SignalWaveCanvas } from "./SignalWaveCanvas";
 import { ArchiveTitle } from "./ArchiveTitle";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
+import {
+  INITIAL_MORSE_INDEX,
+  LOVE_MORSE_LIST,
+  RADIO_FREQ_MHZ,
+} from "./signalState";
 
 interface PvHeroStageProps {
   sectionCount: number;
@@ -13,80 +18,18 @@ interface PvHeroStageProps {
   draftCount: number;
   workCount: number;
   linkCount: number;
+  onScrollToSectors?: () => void;
 }
-
-interface MorseEntry {
-  lang: string;
-  morse: string;
-  decoded: string;
-}
-
-/**
- * Multilingual "I love you" Morse code transmissions:
- * Verified ITU International & Russian (GOST) Morse code.
- */
-const LOVE_MORSE_LIST: MorseEntry[] = [
-  {
-    lang: "EN",
-    morse: ".. / .-.. --- ...- . / -.-- --- ..-",
-    decoded: "I LOVE YOU",
-  },
-  {
-    lang: "RU",
-    morse: ".-.- / .-.. ..-- -... .-.. ..-- / - . -... .-.-",
-    decoded: "Я ЛЮБЛЮ ТЕБЯ",
-  },
-  {
-    lang: "ZH",
-    morse: ".-- --- / .- .. / -. ..",
-    decoded: "我爱你 · WO AI NI",
-  },
-  {
-    lang: "JA",
-    morse: ".- .. ... .... .. - . .-. ..-",
-    decoded: "愛してる · AISHITERU",
-  },
-  {
-    lang: "FR",
-    morse: ".--- . / - .- .. -- .",
-    decoded: "JE T'AIME",
-  },
-  {
-    lang: "DE",
-    morse: ".. -.-. .... / .-.. .. . -... . / -.. .. -.-. ....",
-    decoded: "ICH LIEBE DICH",
-  },
-  {
-    lang: "PL",
-    morse: "-.- --- -.-. .... .- -- / -.-. .. .",
-    decoded: "KOCHAM CIĘ",
-  },
-  {
-    lang: "ES",
-    morse: "- . / .- -- ---",
-    decoded: "TE AMO",
-  },
-];
-
-/**
- * Cipher frequency derived from "WELCOME TO THE INTERNET":
- * 1) 2-rail Rail Fence -> WLOEOHITREECMTTENENT
- * 2) Standard QWERTY row-col coordinates (11..37) -> 1229191319261815141313333715151336133615
- * 3) Square (BigInt exact) + decimal point after 3 digits -> 151.091129...8225 MHz
- */
-const RADIO_FREQ_MHZ =
-  "151.0911299348601558838763291449003196104144005742150780371551284787537132968225";
 
 // Mount in the persistent shell so changing routes or reloading the feed can't replay it.
+// Uses the exact same INITIAL_MORSE_INDEX as PvHeroStage so opening -> hero is one continuous signal.
 export function HomeOpening() {
   const { pathname } = useLocation();
   const { fxEnabled, error } = useBlog();
   const reducedMotion = useReducedMotion();
   const eligible = pathname === "/" && fxEnabled && !reducedMotion && !error;
   const [signal, setSignal] = useState(() =>
-    eligible
-      ? LOVE_MORSE_LIST[Math.floor(Math.random() * LOVE_MORSE_LIST.length)]
-      : null
+    eligible ? LOVE_MORSE_LIST[INITIAL_MORSE_INDEX] : null
   );
 
   useEffect(() => {
@@ -98,7 +41,13 @@ export function HomeOpening() {
     }
 
     // Never capture input or delay the action that dismissed the opening.
-    const events = ["pointerdown", "wheel", "keydown", "touchstart", "scroll"] as const;
+    const events = [
+      "pointerdown",
+      "wheel",
+      "keydown",
+      "touchstart",
+      "scroll",
+    ] as const;
     for (const event of events) {
       window.addEventListener(event, finish, { passive: true, capture: true });
     }
@@ -122,6 +71,9 @@ export function HomeOpening() {
     >
       <div className="opening-negative" />
       <div className="opening-band">
+        <div className="opening-meta">
+          BLOK–10 // SIGNAL LOCK · {signal.lang} · FM {RADIO_FREQ_MHZ.slice(0, 8)}… MHz
+        </div>
         <div className="opening-scope">
           <SignalWaveCanvas themeMode="dark" enabled />
         </div>
@@ -137,10 +89,11 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
   draftCount,
   workCount,
   linkCount,
+  onScrollToSectors,
 }) => {
   const { fxEnabled, canWrite } = useBlog();
   const reducedMotion = useReducedMotion();
-  const [morseIdx, setMorseIdx] = useState(0);
+  const [morseIdx, setMorseIdx] = useState(INITIAL_MORSE_INDEX);
   const [decoded, setDecoded] = useState(false);
   const [paused, setPaused] = useState(false);
   const morseScrollRef = useRef<HTMLDivElement | null>(null);
@@ -168,7 +121,7 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
   };
 
   return (
-    <section className="masthead">
+    <section className="masthead" data-chapter="00">
       <div className="cinema-frame">
         <img
           className="cinema-still"
@@ -178,15 +131,19 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
         />
         <SnowDustCanvas themeMode="dark" enabled={fxEnabled} density={38} />
         <div className="frame-copy">
-          <div className="frame-index">
+          <div className="frame-index hero-cue hero-cue-1">
             <span className="record-mark" aria-hidden="true" />
-            BLOK–04 <span>/</span> NIGHT ARCHIVE
+            BLOK–10 <span>/</span> ARCHIVE
           </div>
           <ArchiveTitle />
-          <p>{SITE_CONFIG.homeDescription}</p>
-          <div className="frame-links">
-            <Link to="/works">作品集 <span>WORKS / {workCount}</span></Link>
-            <Link to="/links">友链 <span>LINKS / {linkCount}</span></Link>
+          <p className="hero-cue hero-cue-2">{SITE_CONFIG.homeDescription}</p>
+          <div className="frame-links hero-cue hero-cue-3">
+            <Link to="/works">
+              作品集 <span>WORKS / {workCount}</span>
+            </Link>
+            <Link to="/links">
+              友链 <span>LINKS / {linkCount}</span>
+            </Link>
             {canWrite && (
               <>
                 <Link to="/admin/editor">+ 新建文章</Link>
@@ -196,7 +153,8 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
           </div>
         </div>
         <div className="frame-counter" title={SITE_CONFIG.tagline}>
-          {String(sectionCount).padStart(2, "0")} SECTORS　/　{String(publishedCount).padStart(2, "0")} ENTRIES
+          {String(sectionCount).padStart(2, "0")} SECTORS　/　
+          {String(publishedCount).padStart(2, "0")} ENTRIES
           {canWrite && draftCount > 0 ? ` (+${draftCount})` : ""}
         </div>
       </div>
@@ -204,7 +162,7 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
       <div
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        className="radio-strip"
+        className="radio-strip hero-cue hero-cue-4"
       >
         <div className="radio-row">
           <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -236,9 +194,20 @@ export const PvHeroStage: React.FC<PvHeroStageProps> = ({
             </div>
           </div>
         </div>
-        <div className="radio-freq-line">
-          FM　{RADIO_FREQ_MHZ} MHz
-        </div>
+        <div className="radio-freq-line">FM　{RADIO_FREQ_MHZ} MHz</div>
+      </div>
+
+      {/* Physical signal lead-in bar connecting hero radio strip to 01 SECTORS spine */}
+      <div className="signal-leadin">
+        <span className="signal-leadin-stem" aria-hidden="true" />
+        <button
+          type="button"
+          onClick={onScrollToSectors}
+          className="signal-leadin-btn"
+        >
+          <span>↓ 01 // SELECT SECTOR · 沿信号轨浏览档案</span>
+          <span className="signal-leadin-hint">SCROLL</span>
+        </button>
       </div>
     </section>
   );

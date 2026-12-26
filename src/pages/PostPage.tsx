@@ -4,6 +4,7 @@ import { useBlog } from "../context/BlogContext";
 import { estimateReadingMinutes } from "../utils/frontmatter";
 import { extractTocHeadings } from "../utils/toc";
 import { MarkdownRenderer } from "../components/markdown/MarkdownRenderer";
+import { InlineMathText } from "../components/markdown/InlineMathText";
 import { ConfirmDialog } from "../components/common/ConfirmDialog";
 import { formatDateShort } from "../components/common/PostListRow";
 
@@ -238,7 +239,7 @@ export const PostPage: React.FC = () => {
                     onClick={() => scrollToHeading(h.id)}
                     className="font-zato-body cursor-pointer border-0 bg-transparent p-0 text-left text-sm text-[var(--z-ink)] hover:text-[var(--z-gold)]"
                   >
-                    {h.text}
+                    <InlineMathText text={h.text} />
                   </button>
                 </li>
               ))}
@@ -333,7 +334,7 @@ export const PostPage: React.FC = () => {
                           : "border-[var(--z-border-dim)] text-[var(--z-ink-dim)] hover:border-[var(--z-ice)] hover:text-[var(--z-ink-strong)]"
                       }`}
                     >
-                      {h.text}
+                      <InlineMathText text={h.text} />
                     </button>
                   </li>
                 );

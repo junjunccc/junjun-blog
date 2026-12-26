@@ -12,11 +12,16 @@ export interface TocHeading {
  * underscores inside identifiers (e.g. `min_25`, `foo_bar`).
  */
 function headingMarkdownToPlainText(raw: string): string {
-  // Temporarily protect inline code spans so characters inside backticks stay literal
-  const codeSpans: string[] = [];
+  // Temporarily protect inline math ($...$) and inline code spans (`...`)
+  // so characters like *, _, ~ inside them stay intact for rendering & slugging.
+  const protectedSpans: string[] = [];
   let text = raw.replace(/`([^`]+)`/g, (_m, code: string) => {
-    const idx = codeSpans.push(code) - 1;
-    return `\u0000CODE${idx}\u0000`;
+    const idx = protectedSpans.push(code) - 1;
+    return `\u0000SPAN${idx}\u0000`;
+  });
+  text = text.replace(/(?<!\\)\$(?!\$)([^$\n]+?)(?<!\\)\$(?!\$)/g, (full) => {
+    const idx = protectedSpans.push(full) - 1;
+    return `\u0000SPAN${idx}\u0000`;
   });
 
   // Images & links: ![alt](url) -> alt, [label](url) -> label
@@ -35,8 +40,11 @@ function headingMarkdownToPlainText(raw: string): string {
   // Markdown backslash escapes
   text = text.replace(/\\([\\`*_{}[\]()#+\-.!~])/g, "$1");
 
-  // Restore inline code text
-  text = text.replace(/\u0000CODE(\d+)\u0000/g, (_m, idx) => codeSpans[Number(idx)] ?? "");
+  // Restore protected spans
+  text = text.replace(
+    /\u0000SPAN(\d+)\u0000/g,
+    (_m, idx) => protectedSpans[Number(idx)] ?? ""
+  );
 
   return text.trim();
 }

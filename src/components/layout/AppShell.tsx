@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { SITE_CONFIG } from "../../config/site.config";
 import { useBlog } from "../../context/BlogContext";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { Sidebar } from "./Sidebar";
 import { FilmSpliceTransition } from "../pv/FilmSpliceTransition";
 import { HomeOpening } from "../pv/PvHeroStage";
@@ -14,12 +15,21 @@ interface AppShellProps {
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { toasts, dismissToast, storageMode, canWrite } = useBlog();
+  const { toasts, dismissToast, storageMode, canWrite, fxEnabled } = useBlog();
+  const reducedMotion = useReducedMotion();
 
   // Reset viewport scroll position on route transitions (desktop & mobile)
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   }, [location.pathname]);
+
+  const handleRewindTop = () => {
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: fxEnabled && !reducedMotion ? "smooth" : "auto",
+    });
+  };
 
   return (
     <div className="doomer-concrete-wall flex min-h-screen text-[var(--z-ink)]">
@@ -79,15 +89,42 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           </div>
         </main>
 
-        {/* Footer */}
-        <footer className="border-t border-[var(--z-border-dim)] bg-[var(--z-bg)] px-5 py-4 sm:px-8 lg:px-12">
-          <div className="font-zato-mono mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--z-ink-muted)]">
-            <span>
-              {SITE_CONFIG.author} // {SITE_CONFIG.copyrightYear}
-            </span>
-            <span>
-              MODE: {storageMode.toUpperCase()} ({canWrite ? "OWNER_WRITE" : "PUBLIC_READ"})
-            </span>
+        {/* End-of-Reel Closure Footer */}
+        <footer className="reel-footer px-4 pt-6 pb-7 sm:px-8 xl:px-12">
+          <div className="mx-auto max-w-[1192px]">
+            <div className="reel-footer-leader" aria-hidden="true">
+              <span>END OF REEL // BLOK–10</span>
+            </div>
+            <div className="reel-footer-bar">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span className="text-[var(--z-ink-dim)]">
+                  {SITE_CONFIG.author} // {SITE_CONFIG.copyrightYear}
+                </span>
+                <span className="text-[var(--z-ink-muted)]">
+                  {storageMode.toUpperCase()} ({canWrite ? "RW" : "RO"})
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                {location.pathname !== "/works" && (
+                  <Link to="/works" className="reel-footer-link">
+                    WORKS // 作品集 →
+                  </Link>
+                )}
+                {location.pathname !== "/links" && (
+                  <Link to="/links" className="reel-footer-link">
+                    LINKS // 友链 →
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={handleRewindTop}
+                  className="reel-footer-rewind"
+                >
+                  ↑ REWIND / 回到顶部
+                </button>
+              </div>
+            </div>
           </div>
         </footer>
 

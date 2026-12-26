@@ -68,17 +68,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
       <DitherRailBg themeMode={themeMode} />
       <SnowDustCanvas themeMode={themeMode} enabled={fxEnabled} density={10} className="opacity-35" />
 
-      {/* Top Stamp Identity with Favicon Portrait */}
+      {/* Top Stamp Identity */}
       <div className="rail-identity">
         <Link to="/" onClick={onNavigate}>
-          <img src="./favicon.jpg" alt="" width="49" height="49" />
           <div>
             <div className="rail-title">{SITE_CONFIG.title}</div>
             <span>PERSONAL ARCHIVE</span>
           </div>
         </Link>
         <div className="rail-stamp">
-          <span>BLOK–04　//　{SITE_CONFIG.copyrightYear}</span>
+          <span>BLOK–10　//　{SITE_CONFIG.copyrightYear}</span>
           <span className="doomer-rec-pulse">● REC</span>
         </div>
       </div>

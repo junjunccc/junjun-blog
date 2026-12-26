@@ -101,13 +101,19 @@ html[data-fx="on"] .doomer-rec-pulse {
   position: relative;
   display: grid;
   justify-items: center;
-  gap: 14px;
-  padding: 22px 0;
+  gap: 12px;
+  padding: 20px 0;
   border-block: 1px solid #949dab9c;
   background: #060608;
   font: clamp(11px, 3.6vw, 14px)/1.25 var(--font-mono);
   letter-spacing: .08em;
   animation: opening-caption 1350ms steps(1, end) both;
+}
+.opening-meta {
+  font-size: 10px;
+  letter-spacing: .16em;
+  color: #f1bd7d;
+  opacity: .86;
 }
 .opening-band span {
   max-width: calc(100vw - 32px);
@@ -142,10 +148,50 @@ html[data-fx="on"] .doomer-rec-pulse {
   22%, 56% { opacity: 1; transform: none; }
   65%, 100% { opacity: 0; }
 }
-/* Time the existing title registration to the shutter, only while it is present. */
+/* Time the hero cues to the opening shutter so opening -> hero -> radio strip flows as one shot. */
 html[data-fx="on"] .home-opening ~ * .archive-title svg {
   animation-delay: 810ms;
   animation-fill-mode: backwards;
+}
+html[data-fx="on"] .home-opening ~ * .hero-cue-1 {
+  animation: hero-lock-in 210ms steps(3, end) 760ms backwards;
+}
+html[data-fx="on"] .home-opening ~ * .hero-cue-2 {
+  animation: hero-lock-in 210ms steps(3, end) 920ms backwards;
+}
+html[data-fx="on"] .home-opening ~ * .hero-cue-3 {
+  animation: hero-lock-in 210ms steps(3, end) 1010ms backwards;
+}
+html[data-fx="on"] .home-opening ~ * .hero-cue-4 {
+  animation: hero-lock-in 210ms steps(3, end) 1090ms backwards;
+}
+@keyframes hero-lock-in {
+  0%   { opacity: 0; transform: translateY(6px); filter: brightness(.82); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+
+/* One-shot 15fps darkroom scroll reveal for narrative chapters */
+@keyframes darkroom-reveal {
+  0%   { opacity: .18; transform: translateY(8px); filter: brightness(.86); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+html[data-fx="on"] .film-reveal:not([data-revealed="true"]) {
+  opacity: .18;
+  transform: translateY(8px);
+}
+html[data-fx="on"] .film-reveal[data-revealed="true"] {
+  animation: darkroom-reveal 210ms steps(3, end) both;
+}
+html[data-fx="off"] .film-reveal {
+  opacity: 1 !important;
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
 }
 .home-opening ~ * .cinema-still {
   animation: opening-still 1350ms steps(1, end) both;

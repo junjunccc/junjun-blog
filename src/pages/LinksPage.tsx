@@ -517,7 +517,7 @@ export const LinksPage: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-4">
           <img
-            src="./favicon.jpg"
+            src="./favicon.jpg?v=2"
             alt={SITE_CONFIG.author}
             className="h-14 w-14 border border-[var(--z-border-mid)] object-cover"
           />
